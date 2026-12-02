@@ -1,0 +1,334 @@
+/* Personal projects ------------------------------------------------------------------------ */
+
+/* Projects and experience: the stretch where the filter stays on screen. */
+.tramo {
+  position: relative;
+}
+
+.proyectos {
+  padding-top: var(--seccion);
+}
+
+.marca {
+  height: 1px;
+}
+
+/* Sticks under the header only within .tramo; a soft line shows once it is stuck. */
+.barra {
+  position: sticky;
+  top: var(--alto-encabezado, 0px);
+  z-index: 5;
+  margin-top: 3px;
+  padding: 12px 0;
+  background: var(--velo-2);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid transparent;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.barra[data-pegada='true'] {
+  border-bottom-color: var(--borde);
+  box-shadow: 0 8px 24px -18px rgba(var(--sombra-rgb), 0.35);
+}
+
+.titulos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.h2 {
+  font-size: clamp(28px, 2.8vw, 36px);
+}
+
+.ayuda {
+  font-size: 15px;
+  color: var(--texto-3);
+}
+
+.filtro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--borde-2);
+  background: var(--fondo);
+  color: var(--texto-2);
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.chip:hover {
+  border-color: var(--tinta);
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--fondo);
+}
+
+.lista {
+  margin-top: 16px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--tinta);
+}
+
+.proyecto {
+  padding: 24px 12px;
+  border-bottom: 1px solid var(--borde);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 32px;
+  transition:
+    opacity 0.35s ease,
+    background 0.2s ease;
+}
+
+.proyecto:hover {
+  background: var(--superficie-2);
+}
+
+.nombre {
+  flex: 0 0 220px;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.descripcion {
+  color: var(--texto-2);
+}
+
+.proyecto .descripcion {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.stack {
+  flex: 0 1 280px;
+  font-size: 14px;
+  color: var(--texto-3);
+}
+
+/* Experience ------------------------------------------------------------------------------ */
+
+.experiencia {
+  padding-top: clamp(56px, 7vw, 88px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 64px;
+}
+
+.columnaTitulo {
+  flex: 0 1 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.linea {
+  position: relative;
+  flex: 1 1 560px;
+  min-width: 0;
+  padding-left: 32px;
+}
+
+.trazo {
+  position: absolute;
+  left: 7px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--azul-2), var(--azul) 50%, var(--borde-2));
+}
+
+.puestos {
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.puesto {
+  position: relative;
+  transition: opacity 0.35s ease;
+}
+
+.nodo {
+  position: absolute;
+  left: -29px;
+  top: 24px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--fondo);
+  border: 2px solid var(--azul);
+}
+
+.nodo[data-orden='aha'] {
+  border-color: var(--texto-4);
+}
+
+.nodoActual {
+  left: -31px;
+  top: 22px;
+  width: 14px;
+  height: 14px;
+  background: var(--azul-2);
+  border: 3px solid var(--fondo);
+  box-shadow: 0 0 0 1px var(--azul-2);
+}
+
+.cabeceraPuesto {
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.cabeceraPuesto:hover {
+  background: var(--superficie-2);
+}
+
+.columna {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.periodo {
+  font-size: 14px;
+  color: var(--texto-3);
+}
+
+.actual {
+  margin-left: 8px;
+  padding: 2px 8px;
+  background: var(--ok-fondo);
+  color: var(--ok-texto);
+  font-size: 12px;
+}
+
+.lugar {
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.flecha {
+  flex: 0 0 auto;
+  transition: transform 0.3s ease;
+}
+
+.cabeceraPuesto[aria-expanded='true'] .flecha {
+  transform: rotate(180deg);
+}
+
+/* Opens and closes smoothly both ways: rows go 0fr ↔ 1fr. */
+.desplegable {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.45s var(--suave),
+    opacity 0.35s ease;
+}
+
+.desplegable[data-abierto='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.recorte {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.detalle {
+  padding: 0 12px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rol {
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.logros {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--texto-2);
+}
+
+.logros li::marker {
+  color: var(--texto-4);
+}
+
+.stackPuesto {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--texto-3);
+}
+
+.formacion {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--borde);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 36px;
+  font-size: 15px;
+  color: var(--texto-2);
+}
+
+.formacion strong {
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+@media (max-width: 640px) {
+  .nombre {
+    flex-basis: 100%;
+  }
+
+  /* On a phone the stuck bar is one row that scrolls sideways, not three. */
+  .filtro {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .filtro::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip {
+    flex: 0 0 auto;
+  }
+}
