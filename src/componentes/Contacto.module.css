@@ -1,0 +1,118 @@
+.contacto {
+  padding-top: var(--seccion);
+  padding-bottom: var(--seccion);
+}
+
+.bloque {
+  --corte: 32px;
+  position: relative;
+  overflow: hidden;
+  padding: clamp(32px, 5vw, 60px);
+  background: linear-gradient(125deg, var(--contacto-inicio) 0%, #18254d 55%, var(--azul) 120%);
+  color: var(--oscuro-texto);
+}
+
+.puntos {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000);
+  mask-image: linear-gradient(90deg, transparent 30%, #000);
+}
+
+.mancha {
+  --duracion: 14s;
+  position: absolute;
+  width: 380px;
+  height: 380px;
+  right: -80px;
+  bottom: -160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(127, 212, 255, 0.35), transparent 65%);
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+.contenido {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 28px 48px;
+}
+
+.texto {
+  flex: 1 1 380px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.h2 {
+  font-size: clamp(32px, 3.6vw, 48px);
+  line-height: 1.05;
+}
+
+.bajada {
+  color: var(--oscuro-texto-2);
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.claro,
+.borde {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 14px 24px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.claro {
+  --corte: 10px;
+  background-image: linear-gradient(90deg, #ffffff, #dce4ff, #ffffff);
+  color: var(--oscuro);
+}
+
+.claro:hover {
+  color: var(--oscuro);
+}
+
+.borde {
+  border: 1px solid #5b6680;
+  color: var(--oscuro-texto);
+}
+
+.borde:hover {
+  color: #ffffff;
+  border-color: var(--oscuro-texto-3);
+}
+
+/* The email is long: on a phone it must fit inside the block. */
+.claro {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 420px) {
+  .bloque {
+    padding: 32px 24px;
+  }
+
+  .claro,
+  .borde {
+    padding: 14px 18px;
+  }
+
+  .claro {
+    font-size: 14px;
+  }
+}
