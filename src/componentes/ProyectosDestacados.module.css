@@ -1,6 +1,8 @@
 .seccion {
   position: relative;
+  /* clip, not hidden: a hidden box can be scrolled by a jump to an anchor inside it. */
   overflow: hidden;
+  overflow: clip;
   background: var(--oscuro);
   color: var(--oscuro-texto);
 }

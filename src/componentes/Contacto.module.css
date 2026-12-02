@@ -6,7 +6,9 @@
 .bloque {
   --corte: 32px;
   position: relative;
+  /* clip, not hidden: a hidden box can be scrolled by a jump to an anchor inside it. */
   overflow: hidden;
+  overflow: clip;
   padding: clamp(32px, 5vw, 60px);
   background: linear-gradient(125deg, var(--contacto-inicio) 0%, #18254d 55%, var(--azul) 120%);
   color: var(--oscuro-texto);
