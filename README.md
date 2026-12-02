@@ -42,7 +42,4 @@ src/
 
 ## Pendiente de contenido
 
-Todo lo que falta está entre [corchetes] en `src/contenido/`, como en el canvas:
-
-- Los links de "Ver la demo completa" y "Repositorio" del Expediente digital (`src/contenido/proyectos.ts`), cuando la suite esté desplegada.
-- El stack de Chusetts.
+- Cuando la suite esté desplegada, cambiar el aviso del Expediente digital (`aviso` en `src/contenido/proyectos.ts`) por los botones de la demo completa y del repositorio.

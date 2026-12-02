@@ -34,7 +34,7 @@ export function Inicio() {
                 Descargar CV
               </a>
               <a href="#proyecto-destacado" className={`btn ${estilos.secundario}`}>
-                Ver proyectos destacados
+                Ver el proyecto destacado
               </a>
             </div>
           </div>

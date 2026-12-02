@@ -11,16 +11,20 @@ beforeAll(() => {
 
 const panel = () => screen.getByRole('tabpanel')
 
-describe('Proyectos destacados', () => {
+describe('Proyecto destacado', () => {
   it('muestra el Expediente y cambia de proyecto con las pestañas y el teclado', async () => {
     const usuario = userEvent.setup()
     render(<ProyectosDestacados />)
     expect(within(panel()).getByRole('heading', { name: 'Expediente digital' })).toBeVisible()
     expect(within(panel()).getByText('En desarrollo')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Proyecto destacado' })).toBeInTheDocument()
+    expect(screen.getByRole('tablist', { name: 'Partes de Prototipo Municipal' })).toBeInTheDocument()
+    expect(screen.getByText(/Proyecto en etapas finales de desarrollo/)).toBeVisible()
+    expect(within(panel()).queryByRole('link')).toBeNull()
 
     await usuario.click(screen.getByRole('tab', { name: 'Compras' }))
     expect(within(panel()).getByRole('heading', { name: 'Compras' })).toBeInTheDocument()
-    expect(within(panel()).getByText('Mini proyecto, en preparación')).toBeInTheDocument()
+    expect(within(panel()).getByText('En desarrollo')).toBeInTheDocument()
 
     await usuario.keyboard('{ArrowRight}')
     expect(screen.getByRole('tab', { name: 'Expediente digital' })).toHaveFocus()

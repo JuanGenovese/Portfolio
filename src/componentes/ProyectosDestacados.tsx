@@ -1,7 +1,11 @@
 'use client'
 
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
-import { PROYECTOS_DESTACADOS, type ClaveDeProyecto } from '@/contenido/proyectos'
+import {
+  PROYECTO_DESTACADO,
+  PROYECTOS_DESTACADOS,
+  type ClaveDeProyecto,
+} from '@/contenido/proyectos'
 import { DemoCompras } from './demos/DemoCompras'
 import { DemoExpediente } from './demos/DemoExpediente'
 import { DemoMbta } from './demos/DemoMbta'
@@ -45,8 +49,21 @@ export function ProyectosDestacados() {
 
       <Revelar className={`contenedor ${estilos.contenido}`}>
         <div className={estilos.cabecera}>
-          <h2 className={`titulo ${estilos.h2}`}>Proyectos destacados</h2>
-          <div role="tablist" aria-label="Proyectos destacados" className={estilos.pestanas}>
+          <h2 className={`titulo ${estilos.h2}`}>Proyecto destacado</h2>
+          <div className={estilos.presentacion}>
+            <p className={estilos.intro}>
+              <strong>{PROYECTO_DESTACADO.nombre}.</strong> {PROYECTO_DESTACADO.descripcion}
+            </p>
+            <p className={estilos.aviso}>
+              <span aria-hidden="true" className={`latir ${estilos.puntoAviso}`} />
+              {PROYECTO_DESTACADO.aviso}
+            </p>
+          </div>
+          <div
+            role="tablist"
+            aria-label={`Partes de ${PROYECTO_DESTACADO.nombre}`}
+            className={estilos.pestanas}
+          >
             {PROYECTOS_DESTACADOS.map((p, i) => (
               <button
                 key={p.clave}
@@ -90,16 +107,6 @@ export function ProyectosDestacados() {
                   <li key={tecnologia}>{tecnologia}</li>
                 ))}
               </ul>
-            )}
-            {proyecto.links && (
-              <div className={estilos.acciones}>
-                <a href={proyecto.links.demo} className={`btn esquina ${estilos.claro}`}>
-                  Ver la demo completa
-                </a>
-                <a href={proyecto.links.repositorio} className={estilos.borde}>
-                  Repositorio
-                </a>
-              </div>
             )}
           </div>
           <Demo />
