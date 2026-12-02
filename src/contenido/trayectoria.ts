@@ -23,22 +23,24 @@ export interface ProyectoPersonal {
   etiquetas: readonly Tecnologia[]
 }
 
+/** Every "Repositorio" link goes to the GitHub profile. */
+const PERFIL_DE_GITHUB = 'https://github.com/JuanGenovese'
+
 export const PROYECTOS_PERSONALES: readonly ProyectoPersonal[] = [
   {
     nombre: 'IMAYKANA',
     descripcion:
       'E-commerce de moda circular de punta a punta: catálogo con filtros y búsqueda en tiempo real, carrito persistente, cierre del pedido por WhatsApp y panel para administrar productos, categorías y usuarios.',
     stack: 'Next.js, TypeScript, PostgreSQL, Drizzle, Supabase, Docker',
-    repositorio: 'https://github.com/JuanGenovese/IMAYKANA',
+    repositorio: PERFIL_DE_GITHUB,
     etiquetas: ['TypeScript', 'React', 'PostgreSQL', 'Docker'],
   },
   {
     nombre: 'Chusetts',
-    descripcion:
-      'Sistema de gestión para una cervecería, más una app de puntos para clientes que usa el mismo backend.',
-    stack: '[Stack a confirmar]',
-    repositorio: 'https://github.com/santiagorivasjordan/chusetts',
-    etiquetas: [],
+    descripcion: 'Sistema de gestión para una cervecería.',
+    stack: 'Python, Streamlit, SQLite',
+    repositorio: PERFIL_DE_GITHUB,
+    etiquetas: ['Python'],
   },
 ]
 
@@ -48,60 +50,64 @@ export interface Puesto {
   lugar: string
   actual?: true
   rol: string
+  /** What the role is about, before the list (the CV has one for some roles). */
+  descripcion?: string
   logros: readonly string[]
   stack: string
   etiquetas: readonly Tecnologia[]
 }
 
-/** Same roles and achievements as the CV. */
+/** Same roles, order and achievements as the CV. */
 export const EXPERIENCIA: readonly Puesto[] = [
   {
     clave: 'muni',
     periodo: 'Julio 2025 a hoy',
-    lugar: 'Ciudad Inteligente, Municipalidad de Córdoba',
+    lugar: 'Córdoba Ciudad Inteligente',
     actual: true,
-    rol: 'Full Stack Developer',
+    rol: 'Desarrollador Full Stack',
     logros: [
-      'Digitalizo trámites y procesos administrativos públicos, con impacto directo en el ciudadano.',
-      'Creé una plataforma de gestión de proyectos que conecta las secretarías municipales con la intendencia y mejora la trazabilidad administrativa.',
-      'Desarrollo APIs REST con validación, autenticación y lógica de negocio compleja, sobre arquitecturas monolíticas y de microservicios.',
-      'Modelo la base en PostgreSQL con procedimientos, triggers y funciones, y optimizo los datos transaccionales.',
-      'Trabajo con agentes de IA para generar código testeado, con control total de la arquitectura.',
+      'MBTA: desarrollé funcionalidades en PHP (backend) y TypeScript/Vue (frontend). Después migré el backend a FastAPI y rediseñé la base de datos: de un esquema sin relaciones a un modelo normalizado con claves foráneas y lógica de negocio.',
+      'Gestión de Proyectos: construí desde cero una plataforma full stack que integra las secretarías municipales con la intendencia y mejora la trazabilidad administrativa.',
+      'Compras: mantenimiento y soporte en producción, en contacto constante con los implementadores.',
+      'Procedimientos y funciones almacenadas en PostgreSQL; arquitecturas monolíticas y de microservicios; frontend con Vue, Quasar y Tailwind.',
     ],
-    stack: 'FastAPI, Vue + TypeScript, Quasar, Tailwind, PostgreSQL',
-    etiquetas: ['TypeScript', 'Vue', 'Python', 'PostgreSQL'],
+    stack: 'Python, FastAPI, PHP, Vue, PostgreSQL',
+    etiquetas: ['Python', 'PHP', 'Vue', 'TypeScript', 'PostgreSQL'],
+  },
+  {
+    clave: 'aha',
+    periodo: 'Octubre 2026 a hoy · marzo a septiembre 2024',
+    lugar: 'Asociación Herpetológica Argentina',
+    actual: true,
+    rol: 'Infraestructura y backend (freelance)',
+    descripcion:
+      'Único responsable de Cuadernos de Herpetología, la plataforma de la revista científica (OJS): infraestructura, aplicación y base de datos. Trabajo directamente con el equipo directivo de la revista para evolucionar, actualizar y mantener el sistema.',
+    logros: [
+      'Actual: configuro la infraestructura de los servidores, corrijo vulnerabilidades e implemento un flujo de trabajo separado por ambientes (producción, staging y local).',
+      '2024: recuperé la plataforma, caída en producción y con problemas críticos de rendimiento: reactivé servicios, corregí errores críticos y sumé funcionalidades nuevas. Sin documentación previa, migré entre servidores Apache, configuré SMTP, eliminé código malicioso y mejoré el código heredado.',
+    ],
+    stack: 'PHP, Linux, MariaDB',
+    etiquetas: ['PHP'],
   },
   {
     clave: 'conicet',
     periodo: 'Abril 2024 a julio 2025',
     lugar: 'CONICET',
-    rol: 'Full Stack Developer',
+    rol: 'Desarrollador Full Stack (freelance)',
     logros: [
-      'Desarrollé y evolucioné aplicaciones web en producción: la landing de AnurApp y VisorAmbiental.',
-      'Empaqueté las aplicaciones con Docker, administré entornos Linux y desplegué en servidores Ubuntu.',
-      'Recuperé una aplicación productiva caída y sin documentación: corregí errores de infraestructura y de código, y sumé funcionalidades nuevas.',
+      'VisorAmbiental: heredé un código fuente abandonado y lo volví a levantar: configuré la infraestructura y sumé funcionalidades nuevas hasta ponerlo en producción.',
+      'Desarrollé y mantuve aplicaciones web con React, Laravel y Vue.',
+      'Administré entornos Linux con Docker y despliegues en Ubuntu.',
     ],
-    stack: 'React, Vue, Laravel (PHP), Docker, Linux',
+    stack: 'React, Laravel, Vue, Docker',
     etiquetas: ['React', 'Vue', 'PHP', 'Docker'],
-  },
-  {
-    clave: 'aha',
-    periodo: 'Marzo a septiembre 2024',
-    lugar: 'Asociación Herpetológica Argentina',
-    rol: 'Infraestructura y Backend (PHP)',
-    logros: [
-      'Mejoré el rendimiento y la seguridad de una aplicación PHP en producción: optimicé consultas, refactoricé código heredado y eliminé código malicioso.',
-      'Migré servidores Apache y configuré servicios SMTP en Linux.',
-    ],
-    stack: 'PHP, Apache, Linux',
-    etiquetas: ['PHP'],
   },
 ]
 
 export const FORMACION = [
   { titulo: 'Diplomatura en Ciencias de Datos', lugar: 'FaMAF, UNC' },
   { titulo: 'Bootcamp Full Stack', lugar: 'Henry' },
-  { titulo: 'Ingeniería en Sistemas', lugar: 'UTN FRC (1.er año)' },
+  { titulo: 'Ingeniería en Sistemas', lugar: 'UTN FRC' },
   { titulo: 'Inglés', lugar: 'B2' },
 ] as const
 

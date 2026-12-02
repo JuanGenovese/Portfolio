@@ -178,6 +178,9 @@ export function Trayectoria() {
                     <div className={estilos.recorte}>
                       <div className={estilos.detalle}>
                         <p className={estilos.rol}>{puesto.rol}</p>
+                        {puesto.descripcion && (
+                          <p className={estilos.descripcionPuesto}>{puesto.descripcion}</p>
+                        )}
                         <ul className={estilos.logros}>
                           {puesto.logros.map((logro) => (
                             <li key={logro}>{logro}</li>

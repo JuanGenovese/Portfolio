@@ -20,7 +20,8 @@ describe('Proyectos personales y experiencia', () => {
     expect(item('IMAYKANA')).toHaveStyle({ opacity: '0.25' })
     expect(item('Asociación Herpetológica Argentina')).toHaveStyle({ opacity: '1' })
     expect(item('CONICET')).toHaveStyle({ opacity: '1' })
-    expect(item('Ciudad Inteligente, Municipalidad de Córdoba')).toHaveStyle({ opacity: '0.25' })
+    expect(item('Córdoba Ciudad Inteligente')).toHaveStyle({ opacity: '1' })
+    expect(item('Chusetts')).toHaveStyle({ opacity: '0.25' })
 
     await usuario.click(screen.getByRole('button', { name: 'Todas' }))
     expect(item('IMAYKANA')).toHaveStyle({ opacity: '1' })
@@ -32,9 +33,7 @@ describe('Proyectos personales y experiencia', () => {
     const muni = screen.getByRole('button', { name: /Ciudad Inteligente/ })
     const conicet = screen.getByRole('button', { name: /CONICET/ })
     expect(muni).toHaveAttribute('aria-expanded', 'true')
-    expect(
-      within(item('Ciudad Inteligente, Municipalidad de Córdoba')).getByText('Actual'),
-    ).toBeVisible()
+    expect(within(item('Córdoba Ciudad Inteligente')).getByText('Actual')).toBeVisible()
     expect(conicet).toHaveAttribute('aria-expanded', 'false')
 
     const detalle = document.getElementById(conicet.getAttribute('aria-controls')!)!
@@ -50,16 +49,16 @@ describe('Proyectos personales y experiencia', () => {
     expect(muni).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('muestra los pendientes entre corchetes, sin inventar nada', () => {
+  it('no deja pendientes entre corchetes', () => {
     render(<Trayectoria />)
-    expect(screen.getAllByText(/\[Stack a confirmar\]/)).toHaveLength(1)
+    expect(screen.queryByText(/\[.+\]/)).toBeNull()
   })
 
-  it('los repositorios abren en otra pestaña', () => {
+  it('los repositorios llevan al perfil de GitHub, en otra pestaña', () => {
     render(<Trayectoria />)
     for (const link of screen.getAllByRole('link', { name: 'Repositorio' })) {
       expect(link).toHaveAttribute('target', '_blank')
-      expect(link.getAttribute('href')).toMatch(/^https:\/\/github\.com\//)
+      expect(link).toHaveAttribute('href', 'https://github.com/JuanGenovese')
     }
   })
 })

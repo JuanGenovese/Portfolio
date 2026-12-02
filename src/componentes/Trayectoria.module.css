@@ -277,6 +277,10 @@
   color: var(--tinta);
 }
 
+.descripcionPuesto {
+  color: var(--texto-2);
+}
+
 .logros {
   margin: 0;
   padding-left: 18px;
