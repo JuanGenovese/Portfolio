@@ -1,0 +1,50 @@
+/** Content shared by several sections. Anything not confirmed yet goes [between brackets]. */
+
+/** Juan drops the PDF in `public/` with this name. */
+export const URL_DEL_CV = '/cv-juan-cruz-genovese.pdf'
+
+export const NAVEGACION = [
+  { href: '#proyectos', texto: 'Proyectos' },
+  { href: '#experiencia', texto: 'Experiencia' },
+  { href: '#como-trabajo', texto: 'Cómo trabajo' },
+  { href: '#contacto', texto: 'Contacto' },
+] as const
+
+export interface Etapa {
+  numero: string
+  nombre: string
+  descripcion: string
+}
+
+/** The "Cómo trabajo" card: the only method section of the site. */
+export const ETAPAS: readonly Etapa[] = [
+  {
+    numero: '1',
+    nombre: 'Entender',
+    descripcion:
+      'Relevo con el cliente y los usuarios cómo trabajan hoy, qué los frena y qué necesitan de verdad.',
+  },
+  {
+    numero: '2',
+    nombre: 'Definir',
+    descripcion:
+      'Traduzco las necesidades del cliente y del negocio en un plan de acción técnico claro.',
+  },
+  {
+    numero: '3',
+    nombre: 'Construir',
+    descripcion:
+      'Desarrollo la base de datos, el backend y la interfaz, con agentes de IA y revisión propia.',
+  },
+  {
+    numero: '4',
+    nombre: 'Entregar',
+    descripcion:
+      'Después de las pruebas correspondientes, se despliega en producción, ajustado al uso real.',
+  },
+]
+
+export const STACK_ACTUAL = ['FastAPI', 'Vue + TypeScript', 'PostgreSQL'] as const
+
+/** Seconds each stage stays before the card moves on. */
+export const SEGUNDOS_POR_ETAPA = 3.8
