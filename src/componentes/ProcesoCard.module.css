@@ -1,0 +1,172 @@
+/* Gradient border: the outer box paints it, the card sits 1.5px inside. */
+.borde {
+  --corte: 28px;
+  flex: 1 1 360px;
+  min-width: 0;
+  padding: 1.5px;
+  background: linear-gradient(
+    140deg,
+    var(--azul-2),
+    var(--borde-2) 35%,
+    var(--borde-2) 65%,
+    var(--azul)
+  );
+}
+
+.tarjeta {
+  --corte: 27px;
+  container-type: inline-size;
+  padding: 26px 26px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: var(--tarjeta);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.titulo {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.subtitulo,
+.ayuda {
+  font-size: 13px;
+  color: var(--texto-3);
+}
+
+.ayuda {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.etapas {
+  display: flex;
+  gap: 8px;
+}
+
+.etapa {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 4px 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--etapa);
+}
+
+.numero {
+  font-family: var(--fuente-mono);
+  font-size: 12px;
+  color: var(--texto-4);
+}
+
+.nombre {
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.etapa[data-activa='true'] {
+  color: var(--tinta);
+}
+
+.etapa[data-activa='true'] .numero {
+  color: var(--numero-activo);
+}
+
+.pista {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 3px;
+  background: var(--borde);
+  overflow: hidden;
+}
+
+.hecha,
+.llenado {
+  position: absolute;
+  inset: 0;
+}
+
+.hecha {
+  background: var(--pista-hecha);
+}
+
+.llenado {
+  background: linear-gradient(90deg, var(--azul), var(--azul-2));
+}
+
+.descripcion {
+  /* Room for the longest stage text, so the card never jumps between stages. */
+  min-height: 3lh;
+  font-size: 16px;
+  color: var(--texto-cuerpo);
+}
+
+@container (min-width: 520px) {
+  .descripcion {
+    min-height: 2lh;
+  }
+}
+
+@container (min-width: 760px) {
+  .descripcion {
+    min-height: 1lh;
+  }
+}
+
+.stack {
+  padding-top: 14px;
+  border-top: 1px solid var(--borde);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.etiqueta {
+  margin-right: 4px;
+  color: var(--texto-3);
+}
+
+.tecnologia {
+  padding: 4px 10px;
+  background: var(--chip-fondo);
+  color: var(--chip-texto);
+}
+
+/* Without motion the active bar is simply full. */
+@media (prefers-reduced-motion: reduce) {
+  .llenado {
+    transform: none;
+  }
+}
+
+/* Four stage names side by side on a phone: smaller, never cut. */
+@media (max-width: 480px) {
+  .tarjeta {
+    padding: 22px 18px 20px;
+  }
+
+  .nombre {
+    font-size: 13px;
+    overflow: visible;
+  }
+}

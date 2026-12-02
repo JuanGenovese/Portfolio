@@ -1,0 +1,164 @@
+.inicio {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative layers ------------------------------------------------------------------ */
+
+.puntos {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--puntos) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 72% 35%, #000 25%, transparent 75%);
+  mask-image: radial-gradient(ellipse 75% 70% at 72% 35%, #000 25%, transparent 75%);
+}
+
+.manchaAzul,
+.manchaCian {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.manchaAzul {
+  width: 640px;
+  height: 640px;
+  right: -140px;
+  top: -200px;
+  background: radial-gradient(
+    circle at 35% 35%,
+    rgba(76, 111, 224, 0.38),
+    rgba(42, 74, 156, 0.12) 45%,
+    transparent 70%
+  );
+  filter: blur(30px);
+}
+
+.manchaCian {
+  width: 420px;
+  height: 420px;
+  left: -160px;
+  bottom: -220px;
+  background: radial-gradient(circle, rgba(72, 186, 249, 0.22), transparent 65%);
+  filter: blur(24px);
+}
+
+.brillo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    480px circle at var(--mx, -999px) var(--my, -999px),
+    rgba(76, 111, 224, 0.12),
+    transparent 60%
+  );
+}
+
+/* Content -------------------------------------------------------------------------------- */
+
+.contenido {
+  position: relative;
+  padding-top: clamp(56px, 8vw, 104px);
+  padding-bottom: clamp(72px, 9vw, 112px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 48px 64px;
+}
+
+.texto {
+  flex: 1 1 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.linea {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--texto-2);
+}
+
+.punto {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+.h1 {
+  font-size: clamp(40px, 5.2vw, 70px);
+  line-height: 1;
+}
+
+.renglon {
+  display: block;
+  text-wrap: balance;
+}
+
+.degrade {
+  padding-bottom: 4px;
+  background-image: linear-gradient(90deg, var(--titular-1), var(--titular-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.lead {
+  flex: 1 1 440px;
+  max-width: 580px;
+  font-size: 19px;
+  color: var(--texto-2);
+}
+
+/* Lead and buttons share a row on wide screens, so the buttons stay above the fold. */
+.bajada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 48px;
+}
+
+/* "Cómo trabajo" runs the full width under the title, the lead and the buttons. */
+.proceso {
+  display: flex;
+  margin-top: 16px;
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.primario,
+.secundario {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 14px 24px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.primario {
+  --corte: 10px;
+  background-image: linear-gradient(90deg, var(--azul), var(--azul-2), var(--azul));
+  color: #ffffff;
+}
+
+.primario:hover {
+  color: #ffffff;
+}
+
+.secundario {
+  border: 1px solid var(--tinta);
+  background: var(--vidrio);
+  color: var(--tinta);
+}
