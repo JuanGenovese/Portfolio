@@ -1,0 +1,299 @@
+/* Tokens from design/DESIGN.md. Every text passes AA on its background. */
+:root {
+  --azul: #2a4a9c;
+  --azul-2: #4c6fe0;
+  --cian: #7fd4ff;
+  --tinta: #0e1525;
+  --texto-2: #3d4552;
+  --texto-3: #5a6270;
+  --fondo: #ffffff;
+  --superficie: #f3f5f8;
+  --borde: #e3e6ea;
+  --borde-2: #d5dae1;
+  --oscuro: #0f1626;
+  --oscuro-2: #182136;
+  --oscuro-3: #141d31;
+  --oscuro-borde: #2e3a57;
+  --oscuro-texto: #e9ecf2;
+  --oscuro-texto-2: #c9d0dc;
+  --oscuro-texto-3: #a7b0c0;
+  --ok: #2e9e6a;
+
+  /* Values that change with the theme (dark values below). */
+  --acento: var(--azul);
+  --titular-1: var(--azul);
+  --titular-2: var(--azul-2);
+  --texto-4: #9aa4b5;
+  --texto-cuerpo: #2c3440;
+  --etapa: #6b7380;
+  --superficie-2: #f6f8fc;
+  --puntos: #c3ccdd;
+  --vidrio: rgba(255, 255, 255, 0.7);
+  --tarjeta: rgba(255, 255, 255, 0.94);
+  --velo: rgba(255, 255, 255, 0.85);
+  --velo-2: rgba(255, 255, 255, 0.9);
+  --pista-hecha: #aab6d6;
+  --chip-fondo: #eef2fb;
+  --chip-texto: #2a3a66;
+  --ok-fondo: #e6f4ec;
+  --ok-texto: #1e6b47;
+  --sombra-rgb: 14, 21, 37;
+  --numero-activo: var(--azul-2);
+  --contacto-inicio: var(--oscuro);
+  color-scheme: light;
+
+  --ancho: 1180px;
+  --margen: clamp(20px, 4vw, 40px);
+  --seccion: clamp(64px, 8vw, 104px);
+  --suave: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --fuente: var(--fuente-archivo), system-ui, sans-serif;
+  --fuente-mono: var(--fuente-plex-mono), ui-monospace, monospace;
+}
+
+/*
+ * Dark theme: the page turns ink blue and the sections that were already dark go one step
+ * deeper, so the light/dark rhythm of the page survives. Every text still passes AA.
+ */
+:root[data-tema='oscuro'] {
+  --tinta: #eef1f7;
+  --texto-2: #c3cad8;
+  --texto-3: #98a2b6;
+  --texto-4: #808ca5;
+  --texto-cuerpo: #d4dae5;
+  --etapa: #98a2b6;
+  --fondo: #0e1422;
+  --superficie: #151c2e;
+  --superficie-2: #172038;
+  --borde: #222b40;
+  --borde-2: #2f3a55;
+  --oscuro: #080c17;
+  --oscuro-2: #111a2c;
+  --oscuro-3: #0c1221;
+  --oscuro-borde: #263150;
+  --ok: #3fbf85;
+
+  --acento: #8ea8ff;
+  --titular-1: #7f9cff;
+  --titular-2: #b4c4ff;
+  --puntos: #27324c;
+  --vidrio: rgba(14, 20, 34, 0.6);
+  --tarjeta: rgba(21, 28, 46, 0.9);
+  --velo: rgba(14, 20, 34, 0.82);
+  --velo-2: rgba(14, 20, 34, 0.9);
+  --pista-hecha: #45579a;
+  --chip-fondo: #1b2640;
+  --chip-texto: #bccaf5;
+  --ok-fondo: #123526;
+  --ok-texto: #8fe0b6;
+  --sombra-rgb: 0, 0, 0;
+  --numero-activo: #8ea8ff;
+  --contacto-inicio: #111a2e;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* The fixed header must not cover the section a link jumps to. */
+  scroll-padding-top: 88px;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--tinta);
+  font-family: var(--fuente);
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul {
+  margin: 0;
+}
+
+a {
+  color: var(--acento);
+}
+
+a:hover {
+  color: var(--tinta);
+}
+
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--azul-2);
+  outline-offset: 3px;
+}
+
+/* Section titles share one recipe; sizes vary per section. */
+.titulo {
+  font-weight: 600;
+  font-stretch: 108%;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+/* 1180px of content plus the side padding, as in the canvas (its boxes are content-box). */
+.contenedor {
+  max-width: calc(var(--ancho) + 2 * var(--margen));
+  margin: 0 auto;
+  padding-left: var(--margen);
+  padding-right: var(--margen);
+}
+
+/* Signature cut corner: `--corte` sets the size (8px small buttons … 32px contact block). */
+.esquina {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--corte, 10px)) 0,
+    100% var(--corte, 10px),
+    100% 100%,
+    0 100%
+  );
+}
+
+/* Gradient buttons: the gradient slides and the button rises 1px on hover. */
+.btn {
+  background-size: 200% 100%;
+  transition:
+    background-position 0.6s ease,
+    transform 0.2s ease;
+}
+
+.btn:hover {
+  background-position: 100% 0;
+  transform: translateY(-1px);
+}
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/*
+ * Animations as global classes. CSS Modules rename keyframes used inside a module, so the
+ * keyframes live here once and components opt in with these classes (tuned with variables).
+ */
+.aparecer {
+  animation: up var(--duracion, 0.8s) var(--suave) var(--retraso, 0s) both;
+}
+
+.derivar {
+  animation: drift var(--duracion, 16s) ease-in-out 0s infinite var(--sentido, normal);
+}
+
+.latir {
+  animation: pulse var(--duracion, 2s) infinite;
+}
+
+.llenar {
+  transform-origin: left;
+  animation: fill var(--duracion, 3.8s) linear both;
+}
+
+.destello {
+  background-size: 200% 100%;
+  animation: sheen var(--duracion, 6s) linear infinite;
+}
+
+/* Sections appear once as they scroll in (Revelar sets data-visible). */
+.revelar {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s var(--suave);
+}
+
+.revelar[data-visible='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-70px, 50px) scale(1.15);
+  }
+}
+
+@keyframes sheen {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(76, 111, 224, 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgba(76, 111, 224, 0);
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .revelar {
+    opacity: 1;
+    transform: none;
+  }
+}
