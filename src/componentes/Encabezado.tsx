@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { NAVEGACION, NAVEGACION_MOVIL, URL_DEL_CV } from '@/contenido/sitio'
+import { NAVEGACION, NAVEGACION_MOVIL, NOMBRE_DEL_CV, URL_DEL_CV } from '@/contenido/sitio'
 import estilos from './Encabezado.module.css'
 import { SelectorDeTema, SelectorDeTemaMovil } from './SelectorDeTema'
 
@@ -54,7 +54,7 @@ export function Encabezado() {
 
         <a
           href={URL_DEL_CV}
-          download
+          download={NOMBRE_DEL_CV}
           aria-label="Descargar CV"
           className={`solo-movil ${estilos.cvMovil}`}
         >
@@ -114,7 +114,7 @@ export function Encabezado() {
           ))}
           <a
             href={URL_DEL_CV}
-            download
+            download={NOMBRE_DEL_CV}
             className={`btn esquina solo-escritorio ${estilos.cv}`}
             onClick={cerrar}
           >
@@ -124,7 +124,7 @@ export function Encabezado() {
             <SelectorDeTemaMovil />
             <a
               href={URL_DEL_CV}
-              download
+              download={NOMBRE_DEL_CV}
               className={`btn esquina ${estilos.cvGrande}`}
               onClick={cerrar}
             >

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { URL_DEL_CV } from '@/contenido/sitio'
+import { NOMBRE_DEL_CV, URL_DEL_CV } from '@/contenido/sitio'
 import estilos from './Inicio.module.css'
 import { ProcesoCard } from './ProcesoCard'
 import { ZonaConBrillo } from './ZonaConBrillo'
@@ -40,7 +40,11 @@ export function Inicio() {
               </span>
             </p>
             <div className={`aparecer ${estilos.botones}`} style={entrada(0.4)}>
-              <a href={URL_DEL_CV} download className={`btn esquina ${estilos.primario}`}>
+              <a
+                href={URL_DEL_CV}
+                download={NOMBRE_DEL_CV}
+                className={`btn esquina ${estilos.primario}`}
+              >
                 Descargar CV
               </a>
               <a href="#proyecto-destacado" className={`btn ${estilos.secundario}`}>

@@ -2,6 +2,8 @@
 
 /** Juan drops the PDF in `public/` with this name. */
 export const URL_DEL_CV = '/cv-juan-cruz-genovese.pdf'
+/** Name the browser gives the CV when it is downloaded (the `download` attribute). */
+export const NOMBRE_DEL_CV = 'JuanCruzGenovese - FullStack.pdf'
 
 export const NAVEGACION = [
   { href: '#proyectos', texto: 'Proyectos' },
