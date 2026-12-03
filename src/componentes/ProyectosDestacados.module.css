@@ -107,7 +107,8 @@
 .panel {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  /* Top, not center: centered against a tall demo the text dropped halfway down. */
+  align-items: flex-start;
   gap: 48px 64px;
 }
 
@@ -198,6 +199,36 @@
   border-radius: 50%;
   background: var(--azul-2);
   transform: translateY(-1px);
+}
+
+/*
+ * Desktop with room for it: the whole section fits one screen below the header. Its height
+ * is the screen minus the 88px the page leaves for the header when a link jumps here
+ * (`scroll-padding-top` in globals.css). The panel takes what is left, and a demo taller
+ * than that scrolls inside its card instead of running off the screen.
+ */
+@media (min-width: 1024px) and (min-height: 700px) {
+  .contenido {
+    height: calc(100svh - 88px);
+    padding-top: 40px;
+    padding-bottom: 40px;
+    gap: 28px;
+  }
+
+  .cabecera {
+    gap: 16px;
+  }
+
+  .panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    flex-wrap: nowrap;
+  }
+
+  /* The demo card (PanelDeDemo): never taller than the panel. */
+  .panel > :last-child {
+    max-height: 100%;
+  }
 }
 
 /* Phone (DESIGN.md §9) ------------------------------------------------------------------- */
