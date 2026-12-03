@@ -1,7 +1,7 @@
 /** Content shared by several sections. Anything not confirmed yet goes [between brackets]. */
 
 /** Juan drops the PDF in `public/` with this name. */
-export const URL_DEL_CV = '/cv-juan-cruz-genovese.pdf'
+export const URL_DEL_CV = '/JuanCruzGenovese-FullStack.pdf'
 /** Name the browser gives the CV when it is downloaded (the `download` attribute). */
 export const NOMBRE_DEL_CV = 'JuanCruzGenovese - FullStack.pdf'
 
