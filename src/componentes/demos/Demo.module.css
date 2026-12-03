@@ -6,10 +6,18 @@
   min-width: 0;
   padding: 1px;
   background: linear-gradient(140deg, var(--azul-2), #263252 40%, #263252 70%, var(--cian));
+  /* A column, so the inner panel can shrink and scroll when the section caps the height. */
+  display: flex;
+  flex-direction: column;
 }
 
 .panel {
   --corte: 21px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #3a4766 transparent;
   padding: 24px;
   display: flex;
   flex-direction: column;
