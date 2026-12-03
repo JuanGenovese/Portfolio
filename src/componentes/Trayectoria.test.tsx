@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { Trayectoria } from './Trayectoria'
 
 beforeAll(() => {
@@ -61,4 +61,32 @@ describe('Proyectos personales y experiencia', () => {
       expect(link).toHaveAttribute('href', 'https://github.com/JuanGenovese')
     }
   })
+
+  it('en el celular todos los puestos arrancan cerrados y la formación se pliega', async () => {
+    vi.stubGlobal('matchMedia', (consulta: string) => ({
+      matches: consulta === '(max-width: 767px)',
+      addEventListener() {},
+      removeEventListener() {},
+    }))
+    const usuario = userEvent.setup()
+    render(<Trayectoria />)
+    await vi.waitFor(() =>
+      expect(screen.getByRole('button', { name: /Ciudad Inteligente/ })).toHaveAttribute(
+        'aria-expanded',
+        'false',
+      ),
+    )
+    const formacion = screen.getByRole('button', { name: 'Formación' })
+    expect(formacion).toHaveAttribute('aria-expanded', 'false')
+    await usuario.click(formacion)
+    expect(formacion).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('link', { name: 'Repositorio de Chusetts' })).toHaveAttribute(
+      'href',
+      'https://github.com/JuanGenovese',
+    )
+  })
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
 })

@@ -18,6 +18,8 @@ export interface ProyectoPersonal {
   nombre: string
   descripcion: string
   stack: string
+  /** Phone: what it is and with what, in one line (DESIGN.md §9). */
+  resumenCorto: string
   repositorio: string
   /** What the technology filter matches. */
   etiquetas: readonly Tecnologia[]
@@ -32,6 +34,7 @@ export const PROYECTOS_PERSONALES: readonly ProyectoPersonal[] = [
     descripcion:
       'E-commerce de moda circular de punta a punta: catálogo con filtros y búsqueda en tiempo real, carrito persistente, cierre del pedido por WhatsApp y panel para administrar productos, categorías y usuarios.',
     stack: 'Next.js, TypeScript, PostgreSQL, Drizzle, Supabase, Docker',
+    resumenCorto: 'E-commerce de moda circular · Next.js y PostgreSQL',
     repositorio: PERFIL_DE_GITHUB,
     etiquetas: ['TypeScript', 'React', 'PostgreSQL', 'Docker'],
   },
@@ -39,6 +42,7 @@ export const PROYECTOS_PERSONALES: readonly ProyectoPersonal[] = [
     nombre: 'Chusetts',
     descripcion: 'Sistema de gestión para una cervecería.',
     stack: 'Python, Streamlit, SQLite',
+    resumenCorto: 'Gestión de una cervecería · Python y Streamlit',
     repositorio: PERFIL_DE_GITHUB,
     etiquetas: ['Python'],
   },

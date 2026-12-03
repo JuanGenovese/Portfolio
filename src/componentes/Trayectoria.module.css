@@ -102,8 +102,12 @@
   background: var(--superficie-2);
 }
 
-.nombre {
+.encabezadoProyecto {
   flex: 0 0 220px;
+  min-width: 0;
+}
+
+.nombre {
   font-size: 21px;
   font-weight: 600;
 }
@@ -317,7 +321,7 @@
 }
 
 @media (max-width: 640px) {
-  .nombre {
+  .encabezadoProyecto {
     flex-basis: 100%;
   }
 
@@ -334,5 +338,173 @@
 
   .chip {
     flex: 0 0 auto;
+  }
+}
+
+/* Phone: personal projects and experience on one light screen (DESIGN.md §9). ---------- */
+
+.resumenCorto {
+  font-size: 14px;
+  color: var(--texto-3);
+}
+
+.irAlRepo {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  color: var(--texto-2);
+}
+
+.puntoActual {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+.tituloFormacion {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--texto-2);
+}
+
+.listaFormacion {
+  padding: 0 0 16px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--texto-3);
+}
+
+.listaFormacion strong {
+  font-weight: 400;
+  color: var(--tinta);
+}
+
+@media (max-width: 767px) {
+  .tramo {
+    padding: 40px 0;
+  }
+
+  .proyectos {
+    padding-top: 0;
+  }
+
+  .h2 {
+    font-size: 24px;
+  }
+
+  .lista {
+    margin-top: 8px;
+    border-top: 1px solid var(--borde);
+  }
+
+  .proyecto {
+    padding: 10px 0;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .proyecto:hover {
+    background: none;
+  }
+
+  .encabezadoProyecto {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .nombre {
+    font-size: 17px;
+  }
+
+  /* Experience: plain rows, no timeline; the current role has a green dot. */
+  .experiencia {
+    margin-top: 36px;
+    padding-top: 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .columnaTitulo {
+    flex: none;
+  }
+
+  .linea {
+    flex: none;
+    padding-left: 0;
+  }
+
+  .trazo,
+  .nodo,
+  .actual {
+    display: none;
+  }
+
+  .puestos {
+    gap: 0;
+  }
+
+  .puesto {
+    border-top: 1px solid var(--borde);
+  }
+
+  .cabeceraPuesto {
+    min-height: 60px;
+    padding: 10px 0;
+  }
+
+  .cabeceraPuesto:hover {
+    background: none;
+  }
+
+  /* Name first, the period under it. */
+  .lugar {
+    order: -1;
+    font-size: 17px;
+    line-height: 1.3;
+  }
+
+  .periodo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .detalle {
+    padding: 0 0 16px;
+  }
+
+  .rol,
+  .descripcionPuesto,
+  .logros {
+    font-size: 15px;
+  }
+
+  .stackPuesto {
+    font-size: 13px;
+  }
+
+  .formacionMovil {
+    border-top: 1px solid var(--borde);
+    border-bottom: 1px solid var(--borde);
+  }
+
+  .formacionMovil .cabeceraPuesto {
+    min-height: 52px;
+    padding: 8px 0;
   }
 }
