@@ -118,3 +118,137 @@
     font-size: 14px;
   }
 }
+
+/* Desktop: the links sit in the button row as before. */
+.redes {
+  display: contents;
+}
+
+/* Phone: contact and footer share the last screen (DESIGN.md §9). ------------------------ */
+
+.copiar {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid rgba(233, 236, 242, 0.3);
+  background: transparent;
+  color: var(--oscuro-texto);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.etiqueta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--oscuro-texto-3);
+}
+
+.etiqueta::before {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: var(--cian);
+}
+
+@media (max-width: 767px) {
+  /* The block fills the last screen edge to edge (minus the header bar and the footer). */
+  .contacto {
+    min-height: calc(100svh - var(--barra-movil) - 61px);
+    padding-top: 0;
+    padding-bottom: 0;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bloque {
+    --corte: 28px;
+    flex: 1;
+    margin: 0 calc(-1 * var(--margen));
+    padding: 56px var(--margen) 28px;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(170deg, var(--contacto-inicio) 0%, #18254d 62%, var(--azul) 135%);
+  }
+
+  /* Dots only toward the bottom of the block. */
+  .puntos {
+    -webkit-mask-image: linear-gradient(180deg, transparent 55%, #000);
+    mask-image: linear-gradient(180deg, transparent 55%, #000);
+  }
+
+  .mancha {
+    width: 320px;
+    height: 320px;
+    right: -120px;
+    bottom: -120px;
+  }
+
+  /* Title and actions stay together as one group, centered in the block. */
+  .contenido {
+    flex: 1;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: stretch;
+    gap: 36px;
+  }
+
+  .texto {
+    flex: none;
+    gap: 14px;
+  }
+
+  .h2 {
+    font-size: 40px;
+    line-height: 1.05;
+  }
+
+  .bajada {
+    font-size: 17px;
+  }
+
+  .botones {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 52px;
+    gap: 6px;
+  }
+
+  .claro {
+    --corte: 8px;
+    min-height: 52px;
+    padding: 12px 14px;
+    font-size: 15px;
+    overflow-wrap: normal;
+  }
+
+  .copiar {
+    width: 52px;
+    height: 52px;
+  }
+
+  /* LinkedIn and GitHub become links with an arrow. */
+  .redes {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 28px;
+    padding-top: 6px;
+  }
+
+  .borde {
+    padding: 0;
+    min-height: 44px;
+    border: 0;
+  }
+
+  .borde::after {
+    content: ' ↗';
+    white-space: pre;
+  }
+}
