@@ -46,6 +46,8 @@
   --margen: clamp(20px, 4vw, 40px);
   --seccion: clamp(64px, 8vw, 104px);
   --suave: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Phone: header bar (44px button + 2 × 8px) plus its 1px border. */
+  --barra-movil: 61px;
 
   --fuente: var(--fuente-archivo), system-ui, sans-serif;
   --fuente-mono: var(--fuente-plex-mono), ui-monospace, monospace;
@@ -277,6 +279,72 @@ button {
   }
   to {
     transform: scaleX(1);
+  }
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(5px);
+  }
+}
+
+/* "Keep scrolling" arrow at the bottom of the first phone screen. */
+.empujar {
+  animation: nudge 2.2s ease-in-out infinite;
+}
+
+/*
+ * Phone and desktop show different pieces in a few places (shorter copy, a different
+ * layout). Both are in the HTML and CSS picks one: no flash while JavaScript loads.
+ */
+@media (min-width: 768px) {
+  .solo-movil {
+    display: none !important;
+  }
+}
+
+/*
+ * Phone (DESIGN.md §9): one screen per section. Each one is at least as tall as the screen
+ * minus the header, content centered, and the page settles on the nearest section when the
+ * finger lets go. `proximity`, never `mandatory`: a section taller than the screen (an open
+ * demo) still scrolls freely. `svh` is the height with the browser bars showing.
+ */
+@media (max-width: 767px) {
+  .solo-escritorio {
+    display: none !important;
+  }
+
+  html {
+    scroll-snap-type: y proximity;
+    scroll-padding-top: var(--barra-movil);
+  }
+
+  body {
+    font-size: 16px;
+  }
+
+  /* Inside a flex column a centered container would shrink to its content. */
+  .pantalla .contenedor {
+    width: 100%;
+  }
+
+  .pantalla {
+    min-height: calc(100svh - var(--barra-movil));
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* Lighter on a phone: sections are simply there, no fade-in while scrolling. */
+  .revelar {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
 
