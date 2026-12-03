@@ -8,6 +8,7 @@ import {
   detalleMbta,
   ENTIDADES_MBTA,
   MBTA_INICIAL,
+  puedeAlternar,
   puedeVincular,
   registroMbta,
   vincular,
@@ -41,7 +42,8 @@ export function DemoMbta() {
               }}
             >
               <span className={estilos.columna}>
-                <span className={estilos.mono}>{id}</span>
+                {/* The account keeps its code in mono; people show their name. */}
+                <span className={clave === 'TA' ? estilos.mono : estilos.nombre}>{id}</span>
                 <span className={estilos.chico}>{detalleMbta(estado, clave)}</span>
               </span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
@@ -51,6 +53,7 @@ export function DemoMbta() {
                 <button
                   type="button"
                   className={estilos.boton}
+                  disabled={!puedeAlternar(estado, clave)}
                   onClick={() => setEstado((actual) => alternarAlta(actual, clave))}
                 >
                   {alta ? 'Dar de baja' : 'Dar de alta'} <span className="solo-lectores">{id}</span>
@@ -78,7 +81,8 @@ export function DemoMbta() {
               onClick={() => setEstado((actual) => vincular(actual, beneficiario))}
             >
               {ENTIDADES_MBTA[beneficiario].id}
-              {elegido && ' (vinculado)'}
+              {elegido &&
+                (ENTIDADES_MBTA[beneficiario].femenino ? ' (vinculada)' : ' (vinculado)')}
             </button>
           )
         })}

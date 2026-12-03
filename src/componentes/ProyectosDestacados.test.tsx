@@ -49,25 +49,32 @@ describe('Proyecto destacado', () => {
     ).toBeInTheDocument()
   })
 
-  it('MBTA: vincular una vez, y la baja deja el vínculo inactivo', async () => {
+  it('MBTA: vincular una vez, y la baja del beneficiario baja la cuenta', async () => {
     const usuario = userEvent.setup()
     render(<ProyectosDestacados />)
     await usuario.click(screen.getByRole('tab', { name: 'MBTA' }))
-    await usuario.click(within(panel()).getByRole('button', { name: 'BEN-0142' }))
-    expect(within(panel()).getByRole('button', { name: 'BEN-0142 (vinculado)' })).toBeDisabled()
-    expect(within(panel()).getByRole('button', { name: 'BEN-0087' })).toBeDisabled()
+    await usuario.click(within(panel()).getByRole('button', { name: 'Lucía Fernández' }))
+    expect(
+      within(panel()).getByRole('button', { name: 'Lucía Fernández (vinculada)' }),
+    ).toBeDisabled()
+    expect(within(panel()).getByRole('button', { name: 'Martín Gómez' })).toBeDisabled()
     expect(within(panel()).getByText(/\$ 50\.000/)).toBeInTheDocument()
 
-    await usuario.click(within(panel()).getByRole('button', { name: 'Dar de baja BEN-0142' }))
-    expect(
-      within(panel()).getByText(/queda inactivo, pero la cuenta sigue reservada/),
-    ).toBeVisible()
+    await usuario.click(within(panel()).getByRole('button', { name: 'Dar de baja Lucía Fernández' }))
+    expect(within(panel()).getByText(/TA-0031 también pasa a baja/)).toBeVisible()
+    expect(within(panel()).getByRole('button', { name: 'Dar de alta TA-0031' })).toBeDisabled()
     expect(
       within(panel()).getByText('Sin depósito: la cuenta no tiene un vínculo activo.'),
     ).toBeVisible()
 
+    // Back in alta, the account still waits for its own alta.
+    await usuario.click(within(panel()).getByRole('button', { name: 'Dar de alta Lucía Fernández' }))
+    expect(within(panel()).getByText(/hay que darla de alta a mano/)).toBeVisible()
+    await usuario.click(within(panel()).getByRole('button', { name: 'Dar de alta TA-0031' }))
+    expect(within(panel()).getByText(/\$ 50\.000/)).toBeInTheDocument()
+
     await usuario.click(within(panel()).getByRole('button', { name: 'Reiniciar demo' }))
-    expect(within(panel()).getByRole('button', { name: 'BEN-0087' })).toBeEnabled()
+    expect(within(panel()).getByRole('button', { name: 'Martín Gómez' })).toBeEnabled()
   })
 
   it('Gestión de proyectos: la decisión cambia el chip del proyecto elegido', async () => {

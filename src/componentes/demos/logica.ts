@@ -24,10 +24,19 @@ export const siguienteArea = (actual: number) => (actual + 1) % AREAS.length
 export type ClaveMbta = 'B1' | 'B2' | 'TA'
 export type Beneficiario = Exclude<ClaveMbta, 'TA'>
 
-export const ENTIDADES_MBTA: Record<ClaveMbta, { id: string; tipo: string; sueldo: number }> = {
-  B1: { id: 'BEN-0142', tipo: 'Monotributista · Escala B', sueldo: 500_000 },
-  B2: { id: 'BEN-0087', tipo: 'Becario · Escala A', sueldo: 320_000 },
-  TA: { id: 'TA-0031', tipo: 'Cuenta de Tarjeta Activa', sueldo: 0 },
+/** `femenino` only sets the agreement of the log ("dada de baja", "vinculada"). */
+export const ENTIDADES_MBTA: Record<
+  ClaveMbta,
+  { id: string; tipo: string; sueldo: number; femenino: boolean }
+> = {
+  B1: {
+    id: 'Lucía Fernández',
+    tipo: 'Monotributista · Escala B',
+    sueldo: 500_000,
+    femenino: true,
+  },
+  B2: { id: 'Martín Gómez', tipo: 'Becario · Escala A', sueldo: 320_000, femenino: false },
+  TA: { id: 'TA-0031', tipo: 'Cuenta de Tarjeta Activa', sueldo: 0, femenino: true },
 }
 
 export interface EstadoMbta {
@@ -49,17 +58,45 @@ export const vinculoActivo = ({ activos, vinculo }: EstadoMbta) =>
 const estaVinculado = (clave: ClaveMbta, vinculo: Beneficiario | null) =>
   clave === 'TA' ? vinculo !== null : vinculo === clave
 
+const dadoDe = (clave: ClaveMbta, alta: boolean) => {
+  const { id, femenino } = ENTIDADES_MBTA[clave]
+  return `${id} ${femenino ? 'dada' : 'dado'} de ${alta ? 'alta' : 'baja'}.`
+}
+
+/**
+ * The account depends on the beneficiary it is linked to: it cannot be given an alta while
+ * that beneficiary is in baja. Every other change is allowed.
+ */
+export const puedeAlternar = ({ activos, vinculo }: EstadoMbta, clave: ClaveMbta) =>
+  !(clave === 'TA' && !activos.TA && vinculo !== null && !activos[vinculo])
+
+/**
+ * Rules of the link:
+ * - The beneficiary's baja takes the linked account down with it.
+ * - The beneficiary's alta does not bring the account back: it is given an alta by hand.
+ * - The account's alta, with its beneficiary active, reactivates the link.
+ * - The account's baja leaves the link inactive and the account reserved.
+ */
 export function alternarAlta(estado: EstadoMbta, clave: ClaveMbta): EstadoMbta {
-  const activos = { ...estado.activos, [clave]: !estado.activos[clave] }
-  const { id } = ENTIDADES_MBTA[clave]
-  let registro = `${id}${activos[clave] ? ' dado de alta.' : ' dado de baja.'}`
+  if (!puedeAlternar(estado, clave)) return estado
+  const alta = !estado.activos[clave]
+  const activos = { ...estado.activos, [clave]: alta }
+  let registro = dadoDe(clave, alta)
   const { vinculo } = estado
   if (vinculo && estaVinculado(clave, vinculo)) {
-    const otro = clave === 'TA' ? ENTIDADES_MBTA[vinculo].id : 'TA-0031'
-    if (!activos[clave]) {
-      registro += ` El vínculo con ${otro} queda inactivo, pero la cuenta sigue reservada.`
-    } else if (activos[vinculo] && activos.TA) {
-      registro += ` El vínculo con ${otro} se reactivó solo.`
+    const beneficiario = ENTIDADES_MBTA[vinculo].id
+    if (clave === 'TA') {
+      registro += alta
+        ? ` El vínculo con ${beneficiario} se reactivó.`
+        : ` El vínculo con ${beneficiario} queda inactivo, pero la cuenta sigue reservada.`
+    } else if (!alta) {
+      const cuentaActiva = activos.TA
+      activos.TA = false
+      registro += cuentaActiva
+        ? ` TA-0031 también pasa a baja y no se puede dar de alta hasta que ${beneficiario} vuelva a estar de alta.`
+        : ` TA-0031 sigue de baja y no se puede dar de alta hasta que ${beneficiario} vuelva a estar de alta.`
+    } else {
+      registro += ' TA-0031 sigue de baja: hay que darla de alta a mano.'
     }
   }
   return { ...estado, activos, registro }
@@ -96,6 +133,9 @@ export function deposito(estado: EstadoMbta) {
 export function detalleMbta(estado: EstadoMbta, clave: ClaveMbta) {
   const { tipo } = ENTIDADES_MBTA[clave]
   if (!estaVinculado(clave, estado.vinculo)) return tipo
+  if (!puedeAlternar(estado, clave)) {
+    return `${tipo} · bloqueada hasta el alta de ${ENTIDADES_MBTA[estado.vinculo!].id}`
+  }
   return `${tipo}${vinculoActivo(estado) ? ' · vínculo activo' : ' · vínculo inactivo'}`
 }
 

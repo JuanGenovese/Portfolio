@@ -6,6 +6,7 @@ import {
   detalleMbta,
   estadoDeArea,
   MBTA_INICIAL,
+  puedeAlternar,
   puedeVincular,
   registroDeDocumentos,
   registroDelExpediente,
@@ -33,26 +34,52 @@ describe('Expediente digital', () => {
 describe('MBTA', () => {
   it('el vínculo es único y para siempre', () => {
     const vinculado = vincular(MBTA_INICIAL, 'B1')
-    expect(vinculado.registro).toMatch(/TA-0031 vinculada con BEN-0142/)
+    expect(vinculado.registro).toMatch(/TA-0031 vinculada con Lucía Fernández/)
     expect(puedeVincular(vinculado, 'B2')).toBe(false)
     expect(vincular(vinculado, 'B2')).toBe(vinculado)
     expect(deposito(vinculado)).toBe(
-      'Depósito mensual en TA-0031: $ 50.000 (10% del sueldo de BEN-0142)',
+      'Depósito mensual en TA-0031: $ 50.000 (10% del sueldo de Lucía Fernández)',
     )
+    expect(alternarAlta(vinculado, 'B1').registro).toMatch(/^Lucía Fernández dada de baja\./)
   })
 
-  it('la baja deja el vínculo inactivo y la cuenta reservada; el alta lo reactiva solo', () => {
+  it('la baja del beneficiario da de baja la cuenta, que no vuelve hasta su alta', () => {
     const baja = alternarAlta(vincular(MBTA_INICIAL, 'B2'), 'B2')
+    expect(baja.activos.TA).toBe(false)
     expect(baja.registro).toBe(
-      'BEN-0087 dado de baja. El vínculo con TA-0031 queda inactivo, pero la cuenta sigue reservada.',
+      'Martín Gómez dado de baja. TA-0031 también pasa a baja y no se puede dar de alta hasta que Martín Gómez vuelva a estar de alta.',
     )
     expect(vinculoActivo(baja)).toBe(false)
-    expect(detalleMbta(baja, 'TA')).toBe('Cuenta de Tarjeta Activa · vínculo inactivo')
     expect(deposito(baja)).toBe('Sin depósito: la cuenta no tiene un vínculo activo.')
 
+    // The account is locked while its beneficiary is in baja.
+    expect(puedeAlternar(baja, 'TA')).toBe(false)
+    expect(alternarAlta(baja, 'TA')).toBe(baja)
+    expect(detalleMbta(baja, 'TA')).toBe(
+      'Cuenta de Tarjeta Activa · bloqueada hasta el alta de Martín Gómez',
+    )
+
+    // The beneficiary's alta leaves the account in baja: it comes back by hand.
     const alta = alternarAlta(baja, 'B2')
-    expect(alta.registro).toBe('BEN-0087 dado de alta. El vínculo con TA-0031 se reactivó solo.')
-    expect(vinculoActivo(alta)).toBe(true)
+    expect(alta.registro).toBe(
+      'Martín Gómez dado de alta. TA-0031 sigue de baja: hay que darla de alta a mano.',
+    )
+    expect(alta.activos.TA).toBe(false)
+    expect(vinculoActivo(alta)).toBe(false)
+    expect(puedeAlternar(alta, 'TA')).toBe(true)
+
+    const cuenta = alternarAlta(alta, 'TA')
+    expect(cuenta.registro).toBe('TA-0031 dada de alta. El vínculo con Martín Gómez se reactivó.')
+    expect(vinculoActivo(cuenta)).toBe(true)
+  })
+
+  it('la baja de la cuenta sola deja el vínculo inactivo y la cuenta reservada', () => {
+    const baja = alternarAlta(vincular(MBTA_INICIAL, 'B1'), 'TA')
+    expect(baja.registro).toBe(
+      'TA-0031 dada de baja. El vínculo con Lucía Fernández queda inactivo, pero la cuenta sigue reservada.',
+    )
+    expect(baja.activos.B1).toBe(true)
+    expect(detalleMbta(baja, 'TA')).toBe('Cuenta de Tarjeta Activa · vínculo inactivo')
   })
 
   it('no se vincula con alguien dado de baja ni con la cuenta dada de baja', () => {
