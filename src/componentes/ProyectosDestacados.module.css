@@ -199,3 +199,53 @@
   background: var(--azul-2);
   transform: translateY(-1px);
 }
+
+/* Phone (DESIGN.md §9) ------------------------------------------------------------------- */
+
+.presentacionMovil {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.avisoMovil {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--oscuro-texto-3);
+}
+
+.acordeon {
+  margin-top: 4px;
+}
+
+@media (max-width: 767px) {
+  /* Only the line of light on top: no grid, no drifting stain. */
+  .grilla,
+  .mancha {
+    display: none;
+  }
+
+  .contenido {
+    padding-top: 48px;
+    padding-bottom: 48px;
+    gap: 24px;
+  }
+
+  .h2 {
+    font-size: 30px;
+    line-height: 1.1;
+  }
+
+  .intro {
+    flex: none;
+    font-size: 15px;
+  }
+
+  .puntoAviso {
+    width: 7px;
+    height: 7px;
+    transform: none;
+  }
+}

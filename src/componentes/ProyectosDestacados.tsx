@@ -10,6 +10,7 @@ import { DemoCompras } from './demos/DemoCompras'
 import { DemoExpediente } from './demos/DemoExpediente'
 import { DemoMbta } from './demos/DemoMbta'
 import { DemoProyectos } from './demos/DemoProyectos'
+import { ProyectosAcordeon } from './ProyectosAcordeon'
 import estilos from './ProyectosDestacados.module.css'
 import { Revelar } from './Revelar'
 
@@ -42,7 +43,7 @@ export function ProyectosDestacados() {
   }
 
   return (
-    <section id="proyecto-destacado" className={estilos.seccion}>
+    <section id="proyecto-destacado" className={`pantalla ${estilos.seccion}`}>
       <div aria-hidden="true" className={estilos.grilla} />
       <div aria-hidden="true" className={`derivar ${estilos.mancha}`} />
       <div aria-hidden="true" className={`destello ${estilos.linea}`} />
@@ -50,7 +51,21 @@ export function ProyectosDestacados() {
       <Revelar className={`contenedor ${estilos.contenido}`}>
         <div className={estilos.cabecera}>
           <h2 className={`titulo ${estilos.h2}`}>Proyecto destacado</h2>
-          <div className={estilos.presentacion}>
+          {/* Phone: one line each, then the list (DESIGN.md §9). */}
+          <div className={`solo-movil ${estilos.presentacionMovil}`}>
+            <p className={estilos.intro}>
+              <strong>{PROYECTO_DESTACADO.nombre}.</strong> {PROYECTO_DESTACADO.bajadaCorta}
+            </p>
+            <p className={estilos.avisoMovil}>
+              <span aria-hidden="true" className={`latir ${estilos.puntoAviso}`} />
+              {PROYECTO_DESTACADO.avisoCorto}
+            </p>
+          </div>
+          <div className={`solo-movil ${estilos.acordeon}`}>
+            <ProyectosAcordeon demos={DEMOS} />
+          </div>
+
+          <div className={`solo-escritorio ${estilos.presentacion}`}>
             <p className={estilos.intro}>
               <strong>{PROYECTO_DESTACADO.nombre}.</strong> {PROYECTO_DESTACADO.descripcion}
             </p>
@@ -62,7 +77,7 @@ export function ProyectosDestacados() {
           <div
             role="tablist"
             aria-label={`Partes de ${PROYECTO_DESTACADO.nombre}`}
-            className={estilos.pestanas}
+            className={`solo-escritorio ${estilos.pestanas}`}
           >
             {PROYECTOS_DESTACADOS.map((p, i) => (
               <button
@@ -92,7 +107,7 @@ export function ProyectosDestacados() {
           role="tabpanel"
           id={`${base}-panel`}
           aria-labelledby={`${base}-${proyecto.clave}`}
-          className={`aparecer ${estilos.panel}`}
+          className={`aparecer solo-escritorio ${estilos.panel}`}
           style={{ '--duracion': '0.5s' } as React.CSSProperties}
         >
           <div className={estilos.info} data-angosta={proyecto.clave !== 'expediente'}>
