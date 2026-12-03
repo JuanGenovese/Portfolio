@@ -164,3 +164,90 @@
   background: var(--vidrio);
   color: var(--tinta);
 }
+
+/* Phone (DESIGN.md §9) ------------------------------------------------------------------- */
+
+.seguir {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--texto-3);
+}
+
+.seguir:hover {
+  color: var(--tinta);
+}
+
+@media (max-width: 767px) {
+  /* One soft light; no dots, no second stain, no light that follows a mouse. */
+  .puntos,
+  .manchaCian,
+  .brillo {
+    display: none;
+  }
+
+  .manchaAzul {
+    width: 340px;
+    height: 340px;
+    right: -170px;
+    top: -150px;
+  }
+
+  .contenido {
+    flex: 1;
+    padding-top: 32px;
+    padding-bottom: 88px;
+  }
+
+  .texto {
+    gap: 20px;
+  }
+
+  .linea {
+    font-size: 14px;
+    color: var(--texto-3);
+  }
+
+  .punto {
+    width: 7px;
+    height: 7px;
+  }
+
+  .h1 {
+    font-size: 36px;
+    line-height: 1.08;
+  }
+
+  .lead {
+    flex-basis: auto;
+    font-size: 16px;
+  }
+
+  .bajada {
+    gap: 28px;
+  }
+
+  .botones {
+    align-items: center;
+    gap: 20px;
+  }
+
+  .primario {
+    min-height: 48px;
+    padding: 12px 22px;
+  }
+
+  /* The second action is a plain link with an arrow. */
+  .secundario {
+    gap: 6px;
+    padding: 12px 0;
+    border: 0;
+    background: none;
+  }
+}

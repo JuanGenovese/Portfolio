@@ -29,7 +29,12 @@ export function ZonaConBrillo({ id, children }: { id: string; children: ReactNod
   }
 
   return (
-    <section id={id} className={estilos.inicio} onMouseMove={mover} onMouseLeave={salir}>
+    <section
+      id={id}
+      className={`pantalla ${estilos.inicio}`}
+      onMouseMove={mover}
+      onMouseLeave={salir}
+    >
       <div aria-hidden="true" className={estilos.puntos} />
       <div aria-hidden="true" className={`derivar ${estilos.manchaAzul}`} />
       <div

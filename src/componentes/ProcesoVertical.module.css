@@ -1,0 +1,167 @@
+/*
+ * "Cómo trabajo" on a phone: title on top, the four stages spread down the rest of the
+ * screen. Each stage takes an equal share of the height and the open one takes double, so
+ * the timeline always reaches the bottom.
+ */
+.seccion {
+  padding: 56px var(--margen) 40px;
+  justify-content: flex-start;
+  gap: 40px;
+}
+
+.cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.titulo {
+  font-size: 30px;
+}
+
+.subtitulo {
+  font-size: 14px;
+  color: var(--texto-3);
+}
+
+.pasos {
+  flex: 1;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.paso {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 84px;
+  padding-left: 44px;
+  transition: flex-grow 0.45s var(--suave);
+}
+
+.paso[data-estado='activa'] {
+  flex-grow: 2;
+}
+
+/* The line to the next stage: lit for the stages already done. */
+.riel {
+  position: absolute;
+  left: 13px;
+  top: 34px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--borde-2);
+  transition: background 0.35s ease;
+}
+
+.paso[data-estado='hecha'] .riel {
+  background: linear-gradient(180deg, var(--azul-2), var(--azul));
+}
+
+.boton {
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--texto-3);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.numero {
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--borde-2);
+  background: var(--fondo);
+  color: var(--texto-3);
+  font-family: var(--fuente-mono);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease;
+}
+
+.nombre {
+  font-size: 22px;
+  font-weight: 600;
+  font-stretch: 108%;
+  letter-spacing: -0.02em;
+  transition: color 0.35s ease;
+}
+
+.paso[data-estado='hecha'] .numero {
+  border-color: var(--azul-2);
+  color: var(--acento);
+}
+
+.paso[data-estado='activa'] .numero {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--azul), var(--azul-2));
+  color: #ffffff;
+  animation: pulse 2s infinite;
+}
+
+.paso[data-estado='activa'] .boton {
+  color: var(--tinta);
+}
+
+/* Opens and closes smoothly both ways: rows go 0fr ↔ 1fr. */
+.desplegable {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.45s var(--suave),
+    opacity 0.35s ease;
+}
+
+.desplegable[data-abierto='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.recorte {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.descripcion {
+  padding-top: 6px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--texto-2);
+}
+
+.pista {
+  position: relative;
+  display: block;
+  height: 2px;
+  margin: 16px 0 4px;
+  background: var(--borde);
+  overflow: hidden;
+}
+
+.llenado {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--azul), var(--azul-2));
+}
+
+/* Without motion the bar is simply full and nothing moves on. */
+@media (prefers-reduced-motion: reduce) {
+  .llenado {
+    transform: none;
+  }
+}
