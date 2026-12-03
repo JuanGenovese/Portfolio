@@ -1,7 +1,7 @@
 /*
  * "Cómo trabajo" on a phone: title on top, the four stages spread down the rest of the
- * screen. Each stage takes an equal share of the height and the open one takes double, so
- * the timeline always reaches the bottom.
+ * screen. The open stage is as tall as its text plus a short gap, and the closed ones share
+ * what is left, so the timeline still reaches the bottom without a hole under the text.
  */
 .seccion {
   padding: 56px var(--margen) 40px;
@@ -41,7 +41,8 @@
 }
 
 .paso[data-estado='activa'] {
-  flex-grow: 2;
+  flex: 0 0 auto;
+  padding-bottom: 28px;
 }
 
 /* The line to the next stage: lit for the stages already done. */
