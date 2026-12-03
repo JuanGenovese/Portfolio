@@ -4,9 +4,39 @@ import { useSyncExternalStore } from 'react'
 import { TEMA_PRINCIPAL, alCambiarElTema, aplicarTema, temaActual } from '@/tema/tema'
 import estilos from './Encabezado.module.css'
 
-/** Sun and moon switch in the header. On the server it renders the main theme, then follows <html>. */
+/** The theme on <html>. On the server it is the main theme; on the client it follows <html>. */
+function useTema() {
+  return useSyncExternalStore(alCambiarElTema, temaActual, () => TEMA_PRINCIPAL)
+}
+
+/** Phone menu: the theme as two named options instead of an icon. */
+export function SelectorDeTemaMovil() {
+  const tema = useTema()
+  return (
+    <div className={estilos.temaMovil}>
+      <span className={estilos.temaEtiqueta} id="tema-movil">
+        Tema
+      </span>
+      <div role="group" aria-labelledby="tema-movil" className={estilos.temaOpciones}>
+        {(['oscuro', 'claro'] as const).map((opcion) => (
+          <button
+            key={opcion}
+            type="button"
+            aria-pressed={tema === opcion}
+            className={estilos.temaOpcion}
+            onClick={() => aplicarTema(opcion)}
+          >
+            {opcion === 'oscuro' ? 'Oscuro' : 'Claro'}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Sun and moon switch in the header (desktop). */
 export function SelectorDeTema() {
-  const tema = useSyncExternalStore(alCambiarElTema, temaActual, () => TEMA_PRINCIPAL)
+  const tema = useTema()
   const oscuro = tema === 'oscuro'
 
   return (

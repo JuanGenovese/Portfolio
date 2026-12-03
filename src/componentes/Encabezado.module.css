@@ -102,9 +102,45 @@
   display: none;
 }
 
+/* Phone-only pieces, hidden on desktop by the global .solo-movil. */
+.cvMovil {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 10px;
+  color: var(--tinta);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cvMovil:hover {
+  color: var(--tinta);
+}
+
 @media (max-width: 767px) {
+  /* A 60px bar: the brand, the CV shortcut and the hamburger, with no borders. */
+  .barra {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    gap: 4px;
+  }
+
+  .marca {
+    font-size: 16px;
+  }
+
+  .logo {
+    --corte: 6px;
+    width: 18px;
+    height: 18px;
+  }
+
+  /* On a phone the theme lives inside the menu. */
   .tema {
-    margin-left: auto;
+    display: none;
   }
 
   .hamburguesa {
@@ -120,93 +156,151 @@
     cursor: pointer;
   }
 
-  /* Three lines that turn into an X. */
+  /* Two lines that turn into an X. */
   .lineas,
-  .lineas::before,
   .lineas::after {
     display: block;
-    width: 22px;
     height: 2px;
+    border-radius: 1px;
     background: var(--tinta);
     transition:
       transform 0.3s var(--suave),
-      background 0.2s ease;
+      width 0.3s var(--suave);
   }
 
   .lineas {
     position: relative;
+    width: 22px;
+    transform: translateY(-4px);
   }
 
-  .lineas::before,
   .lineas::after {
     content: '';
     position: absolute;
     left: 0;
-  }
-
-  .lineas::before {
-    transform: translateY(-7px);
-  }
-
-  .lineas::after {
-    transform: translateY(7px);
+    width: 15px;
+    transform: translateY(8px);
   }
 
   .hamburguesa[aria-expanded='true'] .lineas {
-    background: transparent;
-  }
-
-  .hamburguesa[aria-expanded='true'] .lineas::before {
     transform: rotate(45deg);
   }
 
   .hamburguesa[aria-expanded='true'] .lineas::after {
-    transform: rotate(-45deg);
+    width: 22px;
+    transform: rotate(-90deg);
   }
 
-  /* The links drop under the bar; closed, they are hidden from view, keyboard and readers. */
+  /*
+   * The menu covers the screen under the bar. Closed, it is hidden from view, keyboard and
+   * screen readers (visibility), and it fades in when it opens.
+   */
   .nav {
-    position: absolute;
-    top: calc(100% + 1px);
+    position: fixed;
+    top: var(--barra-movil);
     left: 0;
     right: 0;
+    height: calc(100dvh - var(--barra-movil));
+    margin: 0;
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: stretch;
-    gap: 0;
-    padding: 8px var(--margen) 20px;
+    gap: 4px;
+    padding: 32px var(--margen) 32px;
     background: var(--fondo);
-    border-bottom: 1px solid var(--borde);
-    box-shadow: 0 16px 32px -24px rgba(var(--sombra-rgb), 0.45);
-    font-size: 17px;
+    overflow-y: auto;
     opacity: 0;
     visibility: hidden;
-    transform: translateY(-8px);
     transition:
       opacity 0.25s ease,
-      transform 0.25s var(--suave),
       visibility 0s linear 0.25s;
   }
 
   .nav[data-abierto='true'] {
     opacity: 1;
     visibility: visible;
-    transform: none;
-    transition:
-      opacity 0.25s ease,
-      transform 0.25s var(--suave);
+    transition: opacity 0.25s ease;
   }
 
-  .link {
-    min-height: 48px;
-    border-bottom: 1px solid var(--borde);
+  .linkMovil {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    color: var(--tinta);
+    font-size: 28px;
+    font-weight: 600;
+    font-stretch: 108%;
+    letter-spacing: -0.02em;
+    text-decoration: none;
   }
 
-  .cv {
-    align-self: flex-start;
-    margin-top: 16px;
-    min-height: 48px;
-    padding: 12px 22px;
+  .nav[data-abierto='true'] .linkMovil {
+    animation: up 0.4s var(--suave) both;
+  }
+
+  .linkMovil:hover {
+    color: var(--acento);
+  }
+
+  .pieDelMenu {
+    margin-top: auto;
+    padding-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .temaMovil {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .temaEtiqueta {
     font-size: 15px;
+    color: var(--texto-3);
+  }
+
+  .temaOpciones {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--superficie);
+  }
+
+  .temaOpcion {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 0;
+    background: transparent;
+    color: var(--texto-2);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background 0.25s ease,
+      color 0.25s ease;
+  }
+
+  .temaOpcion[aria-pressed='true'] {
+    background: var(--tinta);
+    color: var(--fondo);
+  }
+
+  .cvGrande {
+    --corte: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    background-image: linear-gradient(90deg, var(--azul), var(--azul-2), var(--azul));
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .cvGrande:hover {
+    color: #ffffff;
   }
 }

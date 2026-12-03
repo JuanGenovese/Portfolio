@@ -10,6 +10,14 @@ export const NAVEGACION = [
   { href: '#contacto', texto: 'Contacto' },
 ] as const
 
+/** Phone menu: the sections in the order the phone shows them (DESIGN.md §9). */
+export const NAVEGACION_MOVIL = [
+  { href: '#proyecto-destacado', texto: 'Proyecto destacado' },
+  { href: '#como-trabajo-movil', texto: 'Cómo trabajo' },
+  { href: '#proyectos', texto: 'Proyectos y experiencia' },
+  { href: '#contacto', texto: 'Contacto' },
+] as const
+
 export interface Etapa {
   numero: string
   nombre: string

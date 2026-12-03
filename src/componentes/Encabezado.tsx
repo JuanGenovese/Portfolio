@@ -1,13 +1,15 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { NAVEGACION, URL_DEL_CV } from '@/contenido/sitio'
+import { NAVEGACION, NAVEGACION_MOVIL, URL_DEL_CV } from '@/contenido/sitio'
 import estilos from './Encabezado.module.css'
-import { SelectorDeTema } from './SelectorDeTema'
+import { SelectorDeTema, SelectorDeTemaMovil } from './SelectorDeTema'
 
 /**
- * Fixed header. On a phone the links fold into a hamburger menu that drops under the bar;
- * it closes on a link, on Escape, on a tap outside, or when the screen grows to desktop.
+ * Fixed header. On a phone the bar keeps the brand, a CV shortcut and the hamburger; the
+ * menu opens over the whole screen with the sections, the theme and the CV. It closes on a
+ * link, on Escape, on a tap outside the bar, or when the screen grows to desktop, and the
+ * page behind it does not scroll while it is open.
  */
 export function Encabezado() {
   const [abierto, setAbierto] = useState(false)
@@ -27,10 +29,13 @@ export function Encabezado() {
     }
     const escritorio = window.matchMedia?.('(min-width: 768px)')
     const alCrecer = () => escritorio?.matches && setAbierto(false)
+    const desborde = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     document.addEventListener('keydown', conTecla)
     document.addEventListener('pointerdown', afuera)
     escritorio?.addEventListener('change', alCrecer)
     return () => {
+      document.body.style.overflow = desborde
       document.removeEventListener('keydown', conTecla)
       document.removeEventListener('pointerdown', afuera)
       escritorio?.removeEventListener('change', alCrecer)
@@ -45,6 +50,28 @@ export function Encabezado() {
         <a href="#inicio" className={estilos.marca} onClick={cerrar}>
           <span aria-hidden="true" className={`esquina ${estilos.logo}`} />
           Juan Cruz Genovese
+        </a>
+
+        <a
+          href={URL_DEL_CV}
+          download
+          aria-label="Descargar CV"
+          className={`solo-movil ${estilos.cvMovil}`}
+        >
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+          </svg>
+          CV
         </a>
 
         <button
@@ -66,13 +93,44 @@ export function Encabezado() {
           data-abierto={abierto}
         >
           {NAVEGACION.map((link) => (
-            <a key={link.href} href={link.href} className={estilos.link} onClick={cerrar}>
+            <a
+              key={link.href}
+              href={link.href}
+              className={`solo-escritorio ${estilos.link}`}
+              onClick={cerrar}
+            >
               {link.texto}
             </a>
           ))}
-          <a href={URL_DEL_CV} download className={`btn esquina ${estilos.cv}`} onClick={cerrar}>
+          {NAVEGACION_MOVIL.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className={`solo-movil ${estilos.linkMovil}`}
+              onClick={cerrar}
+            >
+              {link.texto}
+            </a>
+          ))}
+          <a
+            href={URL_DEL_CV}
+            download
+            className={`btn esquina solo-escritorio ${estilos.cv}`}
+            onClick={cerrar}
+          >
             Descargar CV
           </a>
+          <div className={`solo-movil ${estilos.pieDelMenu}`}>
+            <SelectorDeTemaMovil />
+            <a
+              href={URL_DEL_CV}
+              download
+              className={`btn esquina ${estilos.cvGrande}`}
+              onClick={cerrar}
+            >
+              Descargar CV
+            </a>
+          </div>
         </nav>
 
         <SelectorDeTema />
