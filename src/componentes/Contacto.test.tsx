@@ -21,4 +21,11 @@ describe('Contacto', () => {
       'https://github.com/JuanGenovese',
     )
   })
+
+  it('el título se lee entero aunque vaya palabra por palabra', () => {
+    render(<Contacto />)
+    expect(
+      screen.getByRole('heading', { level: 2, name: '¿Buscás un desarrollador Full Stack?' }),
+    ).toBeInTheDocument()
+  })
 })

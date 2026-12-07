@@ -252,3 +252,106 @@
     white-space: pre;
   }
 }
+
+/*
+ * Desktop scroll scene (EscenaContacto + escenaContacto.ts). The JS sets `data-escena` only on
+ * desktop with motion allowed, plus --p (the card grows to the whole screen) and --q (the
+ * words and buttons slide to the final layout). Without it the block stays as above.
+ */
+.palabra {
+  display: inline-block;
+}
+
+@media (min-width: 768px) {
+  .contacto[data-escena] {
+    --ancho-inicial: min(var(--ancho), var(--ancho-escena, 100vw) - 2 * var(--margen));
+    --relleno: clamp(32px, 5vw, 60px);
+    position: relative;
+    z-index: 1;
+    max-width: none;
+    padding: 0;
+    /* The card at rest keeps its usual distance from the section above. */
+    margin-top: min(0px, var(--seccion) - (100vh - var(--alto-inicial, 0px)) / 2);
+  }
+
+  /* Room to stay pinned while the card grows. A real box: sticky only moves inside it. */
+  .contacto[data-escena]::after {
+    content: '';
+    display: block;
+    height: 110vh;
+  }
+
+  .contacto[data-escena] .escenario {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* The empty part of the stage overlaps the section above: clicks go through it. */
+    pointer-events: none;
+  }
+
+  .contacto[data-escena] .tarjeta {
+    flex: none;
+    pointer-events: auto;
+    width: calc(var(--ancho-inicial) + (100% - var(--ancho-inicial)) * var(--p, 0));
+    height: calc(var(--alto-inicial) + (100% - var(--alto-inicial)) * var(--p, 0));
+  }
+
+  .contacto[data-escena] .bloque {
+    --corte: calc(32px * (1 - var(--p, 0)));
+  }
+
+  /* The content keeps its rest width and stays centered while the card grows around it. */
+  .contacto[data-escena] .contenido {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--ancho-inicial) - 2 * var(--relleno));
+    translate: -50% -50%;
+  }
+
+  .contacto[data-escena] .bajada {
+    width: fit-content;
+  }
+
+  /* `translate`, not `transform`: the email button keeps its hover lift. */
+  .contacto[data-escena] [data-pieza] {
+    translate: calc(var(--dx, 0px) * var(--q, 0)) calc(var(--dy, 0px) * var(--q, 0));
+  }
+
+  /* Final layout, only on the invisible copy the JS measures. */
+  .contacto[data-escena] .contenido[data-final] {
+    inset: 0;
+    width: auto;
+    translate: none;
+    padding: var(--alto-barra, 0px) var(--margen) 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 32px;
+    visibility: hidden;
+  }
+
+  .contenido[data-final] .texto {
+    flex: none;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+  }
+
+  .contenido[data-final] .h2 {
+    white-space: nowrap;
+  }
+
+  .contenido[data-final] .botones {
+    flex-wrap: nowrap;
+    justify-content: center;
+  }
+
+  .contenido[data-final] [data-pieza] {
+    translate: none;
+  }
+}
