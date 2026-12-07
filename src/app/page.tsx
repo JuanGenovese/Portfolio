@@ -1,6 +1,7 @@
 import { Contacto } from '@/componentes/Contacto'
 import { Encabezado } from '@/componentes/Encabezado'
 import { Inicio } from '@/componentes/Inicio'
+import { PantallaDeCarga } from '@/componentes/PantallaDeCarga'
 import { Pie } from '@/componentes/Pie'
 import { ProcesoVertical } from '@/componentes/ProcesoVertical'
 import { ProyectosDestacados } from '@/componentes/ProyectosDestacados'
@@ -9,6 +10,7 @@ import { Trayectoria } from '@/componentes/Trayectoria'
 export default function Pagina() {
   return (
     <>
+      <PantallaDeCarga />
       <a href="#contenido" className="saltar">
         Saltar al contenido
       </a>

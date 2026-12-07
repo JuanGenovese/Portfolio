@@ -1,0 +1,131 @@
+/*
+ * First-load screen (PantallaDeCarga + cargaInicial.ts). It is in the server HTML, so it
+ * covers the page from the first paint; the script plays it and then hides it. The icon's
+ * size is the size of the percentage digits (the big H2: clamp(32px, 3.6vw, 48px)).
+ */
+.carga {
+  --tamano: clamp(32px, 3.6vw, 48px);
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--oscuro);
+  overflow: hidden;
+}
+
+.carga[data-estado='listo'] {
+  display: none;
+}
+
+/* Centered; the script moves it from here (left/top stay, transform changes). */
+.icono {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--tamano) * 0.8);
+  height: var(--tamano);
+  margin: calc(var(--tamano) / -2) 0 0 calc(var(--tamano) * -0.4);
+  perspective: 300px;
+  animation: latido 1.4s ease-in-out infinite;
+}
+
+/* "Loading": the glow rises and falls until the page is ready. */
+@keyframes latido {
+  0%,
+  100% {
+    filter: brightness(0.9) drop-shadow(0 0 3px rgba(76, 111, 224, 0.25));
+  }
+  50% {
+    filter: brightness(1.3) drop-shadow(0 0 20px rgba(127, 212, 255, 0.75));
+  }
+}
+
+/* The file, a thin slab turned a little so its edge shows. */
+.cuerpo {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(16deg) rotateY(-24deg);
+}
+
+.canto,
+.cara,
+.caraBarra {
+  --corte: calc(var(--tamano) * 0.28);
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, calc(100% - var(--corte)) 0, 100% var(--corte), 100% 100%, 0 100%);
+}
+
+.canto {
+  background: color-mix(in oklab, #26356a, #000 calc(var(--capa) * 6%));
+  transform: translateZ(calc(var(--capa) * -1px));
+}
+
+/* Navbar colors: the dark bar, light text lines and the blue of its CV button. */
+.cara {
+  background: linear-gradient(160deg, #1d2742, #131a2c);
+  box-shadow: inset 0 0 0 1.5px #2e3a57;
+}
+
+.linea {
+  position: absolute;
+  left: 18%;
+  height: 7%;
+  border-radius: 2px;
+  background: #c3cad8;
+  opacity: 0.75;
+}
+
+.linea:nth-child(1) {
+  top: 40%;
+  width: 56%;
+}
+
+.linea:nth-child(2) {
+  top: 56%;
+  width: 64%;
+}
+
+.linea:nth-child(3) {
+  top: 72%;
+  width: 40%;
+}
+
+.pliegue {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--corte);
+  height: var(--corte);
+  background: linear-gradient(135deg, var(--azul), var(--azul-2));
+  clip-path: polygon(0 0, 0 100%, 100% 100%);
+}
+
+/* The bar's colors: the face fades into this while it is pulled to the corner. */
+.caraBarra {
+  background: linear-gradient(90deg, var(--azul), var(--azul-2));
+  opacity: 0;
+}
+
+.barra {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  background-image: linear-gradient(90deg, var(--azul), var(--azul-2));
+  box-shadow: 0 0 32px rgba(76, 111, 224, 0.45);
+  visibility: hidden;
+}
+
+.porcentaje {
+  position: absolute;
+  left: 0;
+  margin: 0;
+  color: var(--oscuro-texto);
+  font-size: var(--tamano);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  visibility: hidden;
+}
