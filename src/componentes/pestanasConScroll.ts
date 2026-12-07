@@ -40,21 +40,34 @@ export function puedeFijar() {
 }
 
 /**
- * Pins the section inside `contenedor`. Scrolling calls `alCambiar(indice)` one project at a
- * time; past the last one, the next scroll down plays the way out to the view `siguiente`
- * (a selector) and lands on it, and scrolling up from it plays the way back. `ir(indice)`
- * puts the scroll on a project chosen by hand (click or keys) and holds the scroll while it
- * plays; `desmontar()` undoes everything.
+ * Pins the section inside `contenedor`. Scrolling asks for one project at a time
+ * (`mostrar(indice)`); past the last one, the next scroll down plays the way out to the view
+ * `siguiente` (a selector) and lands on it, and scrolling up from it plays the way back.
+ *
+ * The project on screen belongs to the component: the scroll only reads it (`activo()`) and
+ * asks for changes, it keeps no copy of its own. `seguir(indice)` moves the scroll to a
+ * project the component already showed (chosen by hand); `ocupado()` tells whether a change
+ * or the way out is playing, so nothing else starts meanwhile; `desmontar()` undoes
+ * everything.
  */
 export function montarPestanasConScroll(
   contenedor: HTMLElement,
-  cantidad: number,
-  alCambiar: (indice: number) => void,
-  siguiente: string,
+  {
+    cantidad,
+    activo,
+    mostrar,
+    siguiente,
+  }: {
+    cantidad: number
+    /** The project on screen. */
+    activo: () => number
+    /** Shows project `indice` (nothing happens if it is already on screen). */
+    mostrar: (indice: number) => void
+    siguiente: string
+  },
 ) {
   const ultimo = cantidad - 1
   let paso = 0
-  let activo = 0
   let ultimoScroll = window.scrollY
   /** While something plays: this scene owns the scroll, and keeps it on `ancla`. */
   let bloqueo: { retencion: Retencion; ancla: number } | null = null
@@ -67,6 +80,9 @@ export function montarPestanasConScroll(
   const inicio = () => contenedor.getBoundingClientRect().top + window.scrollY - rellenoSuperior()
   // Positions are rounded to whole px, so the edges of the pinned stretch allow 1px either way.
   const posicion = (indice: number) => Math.round(inicio() + indice * paso)
+  /** The project whose place is nearest to `desplazado` px into the pinned stretch. */
+  const indiceEn = (desplazado: number) =>
+    Math.min(ultimo, Math.max(0, Math.round(desplazado / paso)))
   const seccion = () => contenedor.firstElementChild as HTMLElement | null
   const vistaSiguiente = () => document.querySelector<HTMLElement>(siguiente)
   /** Scroll at which the next view sits under the header, as a link to it leaves it. */
@@ -107,13 +123,17 @@ export function montarPestanasConScroll(
     bloqueo = null
   }
 
-  /** Shows project `indice`, puts the scroll on it and holds the scroll until it has played. */
-  const cambiar = (indice: number) => {
-    if (duenaDelScroll()) return
-    activo = indice
-    alCambiar(indice)
+  /** Puts the scroll on project `indice` and holds it there until the change has played. */
+  const fijarEn = (indice: number) => {
     bloquear(posicion(indice))
     reloj = window.setTimeout(desbloquear, DURACION_CAMBIO)
+  }
+
+  /** A scroll asked for project `indice`: shows it and holds the scroll while it plays. */
+  const cambiar = (indice: number) => {
+    if (duenaDelScroll()) return
+    mostrar(indice)
+    fijarEn(indice)
   }
 
   /** From the last project to the next view: plays the way out, then lands on the view. */
@@ -145,7 +165,7 @@ export function montarPestanasConScroll(
     const desde = seccion()
     const hacia = vistaSiguiente()
     if (!desde || !hacia || duenaDelScroll()) return
-    if (activo !== ultimo) alCambiar((activo = ultimo))
+    mostrar(ultimo)
     const escena = armarSalida(desde, hacia)
     escena.alFinal()
     salida = escena
@@ -188,24 +208,23 @@ export function montarPestanasConScroll(
     }
     // Outside the pinned stretch the tabs only follow along, with no change played.
     if (desplazado < -1) {
-      if (activo !== 0) alCambiar((activo = 0))
+      mostrar(0)
       return
     }
     if (desplazado > ultimo * paso + 1) {
-      if (activo !== ultimo) alCambiar((activo = ultimo))
+      mostrar(ultimo)
       return
     }
     // A link scrolling past: the tabs follow the scroll, one by one, with no hold.
     if (navegando) {
-      const indice = Math.min(ultimo, Math.max(0, Math.round(desplazado / paso)))
-      if (indice !== activo) alCambiar((activo = indice))
+      mostrar(indiceEn(desplazado))
       return
     }
     // Just arrived from outside the pinned stretch: that is not a scroll to change.
     const fijada = (d: number) => d >= -1 && d <= ultimo * paso + 1
     if (!fijada(anterior - inicio())) return
     if (Math.abs(movimiento) < 1) return
-    const proximo = activo + (movimiento > 0 ? 1 : -1)
+    const proximo = activo() + (movimiento > 0 ? 1 : -1)
     // Up past the first project: the hero takes over.
     if (proximo < 0 || proximo > ultimo) return
     cambiar(proximo)
@@ -220,9 +239,7 @@ export function montarPestanasConScroll(
     contenedor.style.setProperty('--tope-proyectos', `${rellenoSuperior()}px`)
     contenedor.setAttribute('data-fijada', '')
     // Start from wherever the scroll is (a reload can land anywhere).
-    const desplazado = window.scrollY - inicio()
-    const indice = Math.min(ultimo, Math.max(0, Math.round(desplazado / paso)))
-    if (indice !== activo) alCambiar((activo = indice))
+    mostrar(indiceEn(window.scrollY - inicio()))
     ultimoScroll = window.scrollY
   }
 
@@ -242,19 +259,18 @@ export function montarPestanasConScroll(
   window.addEventListener('resize', alCambiarTamano)
 
   return {
-    /** A tab was chosen by hand: while pinned, the scroll moves to it (unseen) and holds. */
-    ir(indice: number) {
-      if (!paso || bloqueo || indice === activo) {
-        if (!bloqueo) activo = indice
-        return
-      }
+    /** A change or the way out is playing (this scene holds the scroll). */
+    ocupado: () => bloqueo !== null,
+    /**
+     * Project `indice` was chosen by hand and is already on screen: while pinned, the scroll
+     * moves to it (unseen) and holds while it plays. Outside the pinned stretch, or while
+     * another scene owns the scroll, there is no scroll to move.
+     */
+    seguir(indice: number) {
+      if (!paso || bloqueo || duenaDelScroll()) return
       const desplazado = window.scrollY - inicio()
-      // Outside the pinned stretch, or while another scene owns the scroll: no scroll to move.
-      if (desplazado < -1 || desplazado > ultimo * paso + 1 || duenaDelScroll()) {
-        activo = indice
-        return
-      }
-      cambiar(indice)
+      if (desplazado < -1 || desplazado > ultimo * paso + 1) return
+      fijarEn(indice)
     },
     desmontar() {
       dejarDeVigilar()

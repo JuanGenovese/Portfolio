@@ -36,9 +36,13 @@ export function ProyectosDestacados() {
   const escena = useRef<HTMLDivElement>(null)
   const scroll = useRef<ReturnType<typeof montarPestanasConScroll> | null>(null)
   const panel = useRef<HTMLDivElement>(null)
+  /**
+   * The project on screen, the one source of truth: the scroll reads it from here, and only
+   * `mostrar` changes it (together with the state, which is what renders).
+   */
   const actual = useRef(0)
-  /** Until when the change in course plays: no other change starts before it ends. */
-  const ocupadoHasta = useRef(0)
+  /** Until when the panels' slide plays (in every desktop layout, pinned or not). */
+  const deslizandoHasta = useRef(0)
   const base = useId()
   const proyecto = PROYECTOS_DESTACADOS[activo]!
   const Demo = DEMOS[proyecto.clave]
@@ -50,21 +54,25 @@ export function ProyectosDestacados() {
     const sentido: Sentido = indice > antes ? 'adelante' : 'atras'
     // Only a change that animates holds the next one back.
     if (despedirPanel(panel.current, sentido)) {
-      ocupadoHasta.current = performance.now() + DURACION_CAMBIO
+      deslizandoHasta.current = performance.now() + DURACION_CAMBIO
     }
     actual.current = indice
     setEstado({ activo: indice, sentido })
   }, [])
 
   /**
-   * Chosen by hand (click or keys): the scroll follows, so the next scroll goes on from here.
-   * While a change plays it is ignored, so a change never stays halfway.
+   * Chosen by hand (click or keys). Ignored while a change plays (the panels' slide, or the
+   * scroll held by a change or the way out to the next view), so a change never stays
+   * halfway. Otherwise it shows the project and the scroll follows, so the next scroll goes
+   * on from here. Returns whether that project is on screen now.
    */
-  const setActivo = useCallback(
+  const elegir = useCallback(
     (indice: number) => {
-      if (performance.now() < ocupadoHasta.current) return false
+      if (indice === actual.current) return true
+      const ocupado = performance.now() < deslizandoHasta.current || !!scroll.current?.ocupado()
+      if (ocupado) return false
       mostrar(indice)
-      scroll.current?.ir(indice)
+      scroll.current?.seguir(indice)
       return true
     },
     [mostrar],
@@ -74,13 +82,13 @@ export function ProyectosDestacados() {
   useEffect(() => {
     const nodo = escena.current
     if (!nodo) return
-    // After the last project, the scroll goes on to "Proyectos personales y experiencia".
-    const montado = montarPestanasConScroll(
-      nodo,
-      PROYECTOS_DESTACADOS.length,
+    const montado = montarPestanasConScroll(nodo, {
+      cantidad: PROYECTOS_DESTACADOS.length,
+      activo: () => actual.current,
       mostrar,
-      ancla(ID.proyectos),
-    )
+      // After the last project, the scroll goes on to "Proyectos personales y experiencia".
+      siguiente: ancla(ID.proyectos),
+    })
     scroll.current = montado
     return () => {
       montado.desmontar()
@@ -98,7 +106,7 @@ export function ProyectosDestacados() {
     }[evento.key]
     if (destino === undefined) return
     evento.preventDefault()
-    if (setActivo(destino)) pestanas.current[destino]?.focus()
+    if (elegir(destino)) pestanas.current[destino]?.focus()
   }
 
   return (
@@ -157,7 +165,7 @@ export function ProyectosDestacados() {
                   aria-controls={`${base}-panel`}
                   tabIndex={i === activo ? 0 : -1}
                   className={estilos.pestana}
-                  onClick={() => setActivo(i)}
+                  onClick={() => elegir(i)}
                   onKeyDown={conTeclado}
                 >
                   {p.pestana}
