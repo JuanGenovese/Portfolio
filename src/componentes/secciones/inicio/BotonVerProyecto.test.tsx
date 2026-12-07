@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { BotonVerProyecto } from './BotonVerProyecto'
-import { puedeAnimar } from './transicionAlProyecto'
+import { puedeAnimar } from '@/movimiento/transicionAlProyecto'
 
 describe('BotonVerProyecto', () => {
   it('sin animaciones disponibles es un link común a la sección', () => {

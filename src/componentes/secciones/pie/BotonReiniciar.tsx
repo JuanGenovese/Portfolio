@@ -1,6 +1,6 @@
 'use client'
 
-import { reiniciarConCarga } from './cargaInicial'
+import { reiniciarConCarga } from '@/movimiento/cargaInicial'
 
 /**
  * End of the page: a reload icon that starts everything over, with the loading screen and

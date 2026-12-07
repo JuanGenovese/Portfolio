@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { Pie } from './Pie'
 
 const reiniciar = vi.hoisted(() => vi.fn())
-vi.mock('./cargaInicial', () => ({ reiniciarConCarga: reiniciar }))
+vi.mock('@/movimiento/cargaInicial', () => ({ reiniciarConCarga: reiniciar }))
 
 describe('Pie', () => {
   it('el ícono de recarga vuelve a empezar todo con la pantalla de carga', async () => {

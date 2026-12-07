@@ -3,7 +3,7 @@
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { ETAPAS, SEGUNDOS_POR_ETAPA, STACK_ACTUAL, SUBTITULO_PROCESO } from '@/contenido/sitio'
 import estilos from './ProcesoCard.module.css'
-import { Tarjeta3D } from './Tarjeta3D'
+import { Tarjeta3D } from '@/componentes/ui/Tarjeta3D'
 
 /**
  * "Cómo trabajo": four stages that move on by themselves. The fill animation of the

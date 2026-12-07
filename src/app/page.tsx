@@ -1,12 +1,12 @@
-import { Contacto } from '@/componentes/Contacto'
-import { Encabezado } from '@/componentes/Encabezado'
-import { EscenaInicio } from '@/componentes/EscenaInicio'
-import { Inicio } from '@/componentes/Inicio'
-import { PantallaDeCarga } from '@/componentes/PantallaDeCarga'
-import { Pie } from '@/componentes/Pie'
-import { ProcesoVertical } from '@/componentes/ProcesoVertical'
-import { ProyectosDestacados } from '@/componentes/ProyectosDestacados'
-import { Trayectoria } from '@/componentes/Trayectoria'
+import { Contacto } from '@/componentes/secciones/contacto/Contacto'
+import { Encabezado } from '@/componentes/secciones/encabezado/Encabezado'
+import { EscenaInicio } from '@/componentes/secciones/inicio/EscenaInicio'
+import { Inicio } from '@/componentes/secciones/inicio/Inicio'
+import { PantallaDeCarga } from '@/componentes/secciones/carga/PantallaDeCarga'
+import { Pie } from '@/componentes/secciones/pie/Pie'
+import { ProcesoVertical } from '@/componentes/secciones/como-trabajo/ProcesoVertical'
+import { ProyectosDestacados } from '@/componentes/secciones/proyectos-destacados/ProyectosDestacados'
+import { Trayectoria } from '@/componentes/secciones/trayectoria/Trayectoria'
 
 export default function Pagina() {
   return (

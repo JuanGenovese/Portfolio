@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, type ReactNode } from 'react'
-import { montarEscenaContacto } from './escenaContacto'
+import { montarEscenaContacto } from '@/movimiento/escenaContacto'
 
 /**
  * The stage of the contact block. On desktop with motion allowed, scrolling on from the

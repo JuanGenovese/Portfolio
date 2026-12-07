@@ -10,7 +10,7 @@ import {
   type Tecnologia,
 } from '@/contenido/trayectoria'
 import { ID } from '@/movimiento/marcas'
-import { Revelar } from './Revelar'
+import { Revelar } from '@/componentes/ui/Revelar'
 import estilos from './Trayectoria.module.css'
 
 /**

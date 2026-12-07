@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react'
 import { marcaDeTransicion } from '@/movimiento/marcas'
-import { irAlProyecto, puedeAnimar } from './transicionAlProyecto'
+import { irAlProyecto, puedeAnimar } from '@/movimiento/transicionAlProyecto'
 
 /**
  * "Ver el proyecto destacado": on desktop it scrolls to the section slowly, so the

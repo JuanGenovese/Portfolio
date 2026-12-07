@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { reproducirCarga } from './cargaInicial'
+import { reproducirCarga } from '@/movimiento/cargaInicial'
 
 /** Plays the first-load screen once the page is on screen. Renders nothing. */
 export function ControlDeCarga() {

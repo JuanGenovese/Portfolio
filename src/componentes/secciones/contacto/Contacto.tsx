@@ -3,8 +3,8 @@ import { CONTACTO } from '@/contenido/trayectoria'
 import estilos from './Contacto.module.css'
 import { CopiarMail } from './CopiarMail'
 import { EscenaContacto } from './EscenaContacto'
-import { Revelar } from './Revelar'
-import { Tarjeta3D } from './Tarjeta3D'
+import { Revelar } from '@/componentes/ui/Revelar'
+import { Tarjeta3D } from '@/componentes/ui/Tarjeta3D'
 import { MARCA_DE_CONTENIDO, MARCA_DE_PIEZA } from '@/movimiento/marcas'
 
 /**

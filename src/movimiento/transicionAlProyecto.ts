@@ -17,16 +17,11 @@
  * Everything animates on copies in a layer of their own: the React markup is never touched.
  */
 
-import { avanceEn, renglones, vaHaciaElFinal } from '@/movimiento/calculos'
-import { copiaQuieta } from '@/movimiento/copias'
-import { FUERTE, LLEGA } from '@/movimiento/curvas'
-import { CONSULTA, coincide, prefiereMenosMovimiento, rellenoSuperior } from '@/movimiento/entorno'
-import {
-  ATRIBUTO_DE_TRANSICION,
-  ID,
-  selectorDeTransicion,
-  type PiezaDeTransicion,
-} from '@/movimiento/marcas'
+import { avanceEn, renglones, vaHaciaElFinal } from './calculos'
+import { copiaQuieta } from './copias'
+import { FUERTE, LLEGA } from './curvas'
+import { CONSULTA, coincide, prefiereMenosMovimiento, rellenoSuperior } from './entorno'
+import { ATRIBUTO_DE_TRANSICION, ID, selectorDeTransicion, type PiezaDeTransicion } from './marcas'
 import {
   desplazarHasta,
   duenaDelScroll,
@@ -34,7 +29,7 @@ import {
   hayNavegacion,
   soltarElScroll,
   vigilarNavegacion,
-} from '@/movimiento/directorDeScroll'
+} from './directorDeScroll'
 
 /** A part of the timeline: when it starts and how long it takes, in ms. */
 interface Tramo {

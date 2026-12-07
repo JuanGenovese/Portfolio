@@ -13,10 +13,10 @@
  * With reduced motion it just fades out once the page is ready.
  */
 
-import { tramo } from '@/movimiento/calculos'
-import { FUERTE, PAREJA, suave } from '@/movimiento/curvas'
-import { prefiereMenosMovimiento } from '@/movimiento/entorno'
-import { ancla, ID, selectorDeCarga, type ParteDeCarga } from '@/movimiento/marcas'
+import { tramo } from './calculos'
+import { FUERTE, PAREJA, suave } from './curvas'
+import { prefiereMenosMovimiento } from './entorno'
+import { ancla, ID, selectorDeCarga, type ParteDeCarga } from './marcas'
 
 const MINIMO_MS = 1000
 const APLANAR_MS = 220

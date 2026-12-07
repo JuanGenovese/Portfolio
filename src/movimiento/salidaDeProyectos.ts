@@ -14,9 +14,9 @@
  * section, inert and hidden from screen readers, exactly where the real one will be.
  */
 
-import { copiaQuieta, mostrarYa, soloDecorado } from '@/movimiento/copias'
-import { ACELERANDO, LLEGA, SALE } from '@/movimiento/curvas'
-import { CLASE, DEMO_DEL_PANEL, selectorDeSalida, type LadoDeSalida } from '@/movimiento/marcas'
+import { copiaQuieta, mostrarYa, soloDecorado } from './copias'
+import { ACELERANDO, LLEGA, SALE } from './curvas'
+import { CLASE, DEMO_DEL_PANEL, selectorDeSalida, type LadoDeSalida } from './marcas'
 
 /** Between two pieces of the same column. */
 const ESCALON = 200

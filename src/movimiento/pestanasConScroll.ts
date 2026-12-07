@@ -12,10 +12,10 @@
  * nothing is pinned and the tabs work by click.
  */
 
-import { dentroDelTramo, indiceEn } from '@/movimiento/calculos'
-import { copiaQuieta, soloDecorado } from '@/movimiento/copias'
-import { SE_VA } from '@/movimiento/curvas'
-import { CONSULTA, coincide, prefiereMenosMovimiento, rellenoSuperior } from '@/movimiento/entorno'
+import { dentroDelTramo, indiceEn } from './calculos'
+import { copiaQuieta, soloDecorado } from './copias'
+import { SE_VA } from './curvas'
+import { CONSULTA, coincide, prefiereMenosMovimiento, rellenoSuperior } from './entorno'
 import {
   duenaDelScroll,
   elScrollEsDeOtra,
@@ -23,7 +23,7 @@ import {
   tomarElScroll,
   vigilarNavegacion,
   type Retencion,
-} from '@/movimiento/directorDeScroll'
+} from './directorDeScroll'
 import { armarSalida, revelarAlAterrizar } from './salidaDeProyectos'
 
 /** Scroll room between two projects, as a share of the window height. */

@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { Tarjeta3D } from '../Tarjeta3D'
+import { Tarjeta3D } from '@/componentes/ui/Tarjeta3D'
 import estilos from './Demo.module.css'
 
 /** The gradient-bordered card every demo lives in, labelled "Demo ilustrativa". */

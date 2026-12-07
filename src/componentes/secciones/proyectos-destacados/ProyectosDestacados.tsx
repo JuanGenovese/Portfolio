@@ -15,11 +15,11 @@ import {
   despedirPanel,
   montarPestanasConScroll,
   type Sentido,
-} from './pestanasConScroll'
+} from '@/movimiento/pestanasConScroll'
 import { ancla, ID, MARCA_DE_PESTANAS, marcaDeSalida } from '@/movimiento/marcas'
 import { ProyectosAcordeon } from './ProyectosAcordeon'
 import estilos from './ProyectosDestacados.module.css'
-import { Revelar } from './Revelar'
+import { Revelar } from '@/componentes/ui/Revelar'
 
 const DEMOS: Record<ClaveDeProyecto, () => React.JSX.Element> = {
   expediente: DemoExpediente,

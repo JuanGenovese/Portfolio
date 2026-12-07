@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, type ReactNode } from 'react'
-import { montarEscena } from './transicionAlProyecto'
+import { montarEscena } from '@/movimiento/transicionAlProyecto'
 
 /**
  * Wraps the hero for the scroll-driven transition to the featured project: on desktop,

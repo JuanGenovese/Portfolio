@@ -16,22 +16,18 @@
  * owning the scroll meanwhile (directorDeScroll).
  */
 
-import { avanceEn, escalonado, tramo, vaHaciaElFinal } from '@/movimiento/calculos'
-import { copiaQuieta, soloDecorado } from '@/movimiento/copias'
-import { suave } from '@/movimiento/curvas'
-import { CONSULTA } from '@/movimiento/entorno'
-import {
-  SELECTOR_DE_CONTENIDO,
-  SELECTOR_DE_PIEZA,
-  SELECTOR_DE_TARJETA_3D,
-} from '@/movimiento/marcas'
+import { avanceEn, escalonado, tramo, vaHaciaElFinal } from './calculos'
+import { copiaQuieta, soloDecorado } from './copias'
+import { suave } from './curvas'
+import { CONSULTA } from './entorno'
+import { SELECTOR_DE_CONTENIDO, SELECTOR_DE_PIEZA, SELECTOR_DE_TARJETA_3D } from './marcas'
 import {
   desplazarHasta,
   duenaDelScroll,
   hayNavegacion,
   soltarElScroll,
   vigilarNavegacion,
-} from '@/movimiento/directorDeScroll'
+} from './directorDeScroll'
 
 /** Share of the scroll for each part: the card grows first, the content follows. */
 const CRECER = [0, 0.6] as const
