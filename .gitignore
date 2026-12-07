@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Notas locales
 README.md
+
+# Configuración local de Claude Code
+.claude/
