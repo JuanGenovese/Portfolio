@@ -16,6 +16,7 @@
  * owning the scroll meanwhile (directorDeScroll).
  */
 
+import { avanceEn, escalonado, tramo, vaHaciaElFinal } from '@/movimiento/calculos'
 import { copiaQuieta, soloDecorado } from '@/movimiento/copias'
 import { suave } from '@/movimiento/curvas'
 import { CONSULTA } from '@/movimiento/entorno'
@@ -41,9 +42,6 @@ const ACOMODAR = [0.2, 0.35] as const
 
 /** How long it plays once it starts, whichever way, in ms (for the whole way). */
 const DURACION = 1400
-
-const tramo = (t: number, [desde, hasta]: readonly [number, number]) =>
-  Math.min(1, Math.max(0, (t - desde) / (hasta - desde)))
 
 export function montarEscenaContacto(escenario: HTMLElement) {
   const raiz = escenario.parentElement
@@ -94,9 +92,8 @@ function encender(raiz: HTMLElement, escenario: HTMLElement) {
     if (avance === t) return
     t = avance
     raiz.style.setProperty('--p', suave(tramo(t, CRECER)).toFixed(4))
-    const [primera, ultima] = ACOMODAR
     piezas.forEach((pieza, i) => {
-      const salida = primera + ((ultima - primera) * i) / Math.max(1, piezas.length - 1)
+      const salida = escalonado(i, piezas.length, ACOMODAR)
       pieza.style.setProperty('--q', suave(tramo(t, [salida, salida + MOVER])).toFixed(4))
     })
     tarjeta.dataset.plana = String(t > 0)
@@ -108,19 +105,18 @@ function encender(raiz: HTMLElement, escenario: HTMLElement) {
       const recorrido = raiz.offsetHeight - escenario.offsetHeight
       if (recorrido <= 0) return
       const scroll = window.scrollY
-      const bajando = scroll > ultimoScroll
-      const quieto = scroll === ultimoScroll
+      const anterior = ultimoScroll
       ultimoScroll = scroll
       const tope = raiz.getBoundingClientRect().top
-      const avance = Math.min(1, Math.max(0, -tope / recorrido))
+      const avance = avanceEn(-tope, recorrido)
       pintar(avance)
       // Halfway: it plays by itself to the end the scroll was heading to (or the nearest
       // one). Not while a link of the page scrolls past (it only follows along then), nor
       // while a scene (this one included) owns the scroll.
       if (avance <= 0 || avance >= 1 || duenaDelScroll() || hayNavegacion()) return
       const inicioEscena = scroll + tope
-      const haciaElFinal = quieto ? avance >= 0.5 : bajando
-      desplazarHasta('contacto', haciaElFinal ? inicioEscena + recorrido : inicioEscena, {
+      const final = vaHaciaElFinal(avance, scroll, anterior)
+      desplazarHasta('contacto', final ? inicioEscena + recorrido : inicioEscena, {
         duracion: DURACION,
         recorrido,
       })

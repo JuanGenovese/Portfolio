@@ -13,6 +13,7 @@
  * With reduced motion it just fades out once the page is ready.
  */
 
+import { tramo } from '@/movimiento/calculos'
 import { FUERTE, PAREJA, suave } from '@/movimiento/curvas'
 import { prefiereMenosMovimiento } from '@/movimiento/entorno'
 import { ancla, ID, selectorDeCarga, type ParteDeCarga } from '@/movimiento/marcas'
@@ -116,7 +117,7 @@ function estirar(capa: HTMLElement, icono: HTMLElement, alto: number) {
     const cuadro = (ahora: number) => {
       const t = Math.min(1, (ahora - inicio) / TIRON_MS)
       const puntos = desde.map(([x0, y0], i) => {
-        const p = suave(Math.min(1, Math.max(0, (t - espera[i]!) / (1 - espera[i]!))))
+        const p = suave(tramo(t, [espera[i]!, 1]))
         const [x1, y1] = hasta[i]!
         return `${(x0 + (x1 - x0) * p).toFixed(1)}px ${(y0 + (y1 - y0) * p).toFixed(1)}px`
       })

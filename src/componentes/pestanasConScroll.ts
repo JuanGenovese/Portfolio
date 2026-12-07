@@ -12,6 +12,7 @@
  * nothing is pinned and the tabs work by click.
  */
 
+import { dentroDelTramo, indiceEn } from '@/movimiento/calculos'
 import { copiaQuieta, soloDecorado } from '@/movimiento/copias'
 import { SE_VA } from '@/movimiento/curvas'
 import { CONSULTA, coincide, prefiereMenosMovimiento, rellenoSuperior } from '@/movimiento/entorno'
@@ -81,8 +82,7 @@ export function montarPestanasConScroll(
   // Positions are rounded to whole px, so the edges of the pinned stretch allow 1px either way.
   const posicion = (indice: number) => Math.round(inicio() + indice * paso)
   /** The project whose place is nearest to `desplazado` px into the pinned stretch. */
-  const indiceEn = (desplazado: number) =>
-    Math.min(ultimo, Math.max(0, Math.round(desplazado / paso)))
+  const indiceDe = (desplazado: number) => indiceEn(desplazado, paso, ultimo)
   const seccion = () => contenedor.firstElementChild as HTMLElement | null
   const vistaSiguiente = () => document.querySelector<HTMLElement>(siguiente)
   /** Scroll at which the next view sits under the header, as a link to it leaves it. */
@@ -217,12 +217,11 @@ export function montarPestanasConScroll(
     }
     // A link scrolling past: the tabs follow the scroll, one by one, with no hold.
     if (navegando) {
-      mostrar(indiceEn(desplazado))
+      mostrar(indiceDe(desplazado))
       return
     }
     // Just arrived from outside the pinned stretch: that is not a scroll to change.
-    const fijada = (d: number) => d >= -1 && d <= ultimo * paso + 1
-    if (!fijada(anterior - inicio())) return
+    if (!dentroDelTramo(anterior - inicio(), ultimo * paso)) return
     if (Math.abs(movimiento) < 1) return
     const proximo = activo() + (movimiento > 0 ? 1 : -1)
     // Up past the first project: the hero takes over.
@@ -239,7 +238,7 @@ export function montarPestanasConScroll(
     contenedor.style.setProperty('--tope-proyectos', `${rellenoSuperior()}px`)
     contenedor.setAttribute('data-fijada', '')
     // Start from wherever the scroll is (a reload can land anywhere).
-    mostrar(indiceEn(window.scrollY - inicio()))
+    mostrar(indiceDe(window.scrollY - inicio()))
     ultimoScroll = window.scrollY
   }
 

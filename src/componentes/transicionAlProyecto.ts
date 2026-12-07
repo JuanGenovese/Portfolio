@@ -17,6 +17,7 @@
  * Everything animates on copies in a layer of their own: the React markup is never touched.
  */
 
+import { avanceEn, renglones, vaHaciaElFinal } from '@/movimiento/calculos'
 import { copiaQuieta } from '@/movimiento/copias'
 import { FUERTE, LLEGA } from '@/movimiento/curvas'
 import { CONSULTA, coincide, prefiereMenosMovimiento, rellenoSuperior } from '@/movimiento/entorno'
@@ -144,17 +145,8 @@ function partirEnPalabras(raiz: HTMLElement) {
   conDegrade.forEach((padre) => (padre.style.backgroundImage = 'none'))
 
   // Line number: words whose tops sit within a few px share a line.
-  const tops = [...new Set(visibles.map((p) => Math.round(p.getBoundingClientRect().top)))]
-  tops.sort((a, b) => a - b)
-  const lineas: number[] = []
-  for (const top of tops) {
-    if (!lineas.length || top - lineas[lineas.length - 1]! > 4) lineas.push(top)
-  }
-  return visibles.map((palabra) => {
-    const top = Math.round(palabra.getBoundingClientRect().top)
-    const linea = lineas.filter((inicio) => inicio <= top + 4).length - 1
-    return { palabra, linea: Math.max(0, linea) }
-  })
+  const lineas = renglones(visibles.map((palabra) => palabra.getBoundingClientRect().top))
+  return visibles.map((palabra, i) => ({ palabra, linea: lineas[i]! }))
 }
 
 /**
@@ -422,10 +414,9 @@ export function montarEscena(contenedor: HTMLElement) {
     // Another scene (the project tabs) owns the scroll: its jitter is not for the hero.
     if (elScrollEsDeOtra('inicio')) return
     const scroll = window.scrollY
-    const bajando = scroll > ultimoScroll
-    const quieto = scroll === ultimoScroll
+    const anterior = ultimoScroll
     ultimoScroll = scroll
-    const avance = Math.min(1, Math.max(0, scroll / recorrido))
+    const avance = avanceEn(scroll, recorrido)
     // The real section shows only once it is exactly where the small screen left it.
     destino.style.opacity = avance < 1 ? '0' : ''
     destino.style.pointerEvents = avance < 1 ? 'none' : ''
@@ -445,7 +436,7 @@ export function montarEscena(contenedor: HTMLElement) {
     // after a reload in the middle).
     // (Not while a link of the page scrolls past: the hero only follows along then.)
     if (!duenaDelScroll() && !hayNavegacion()) {
-      reproducir((quieto ? avance >= 0.5 : bajando) ? recorrido : 0)
+      reproducir(vaHaciaElFinal(avance, scroll, anterior) ? recorrido : 0)
     }
   }
 
