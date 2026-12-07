@@ -1,0 +1,306 @@
+/**
+ * Scroll-driven tabs of the featured project (desktop where the section fits one screen,
+ * motion allowed). The section stays pinned under the header; each scroll down moves to the
+ * next project (left to right) and each scroll up to the previous one (right to left), one
+ * at a time. A change always plays to its end: meanwhile the scroll is held back. Past the
+ * last project, the next scroll down plays the way out to the next view (salidaDeProyectos),
+ * and scrolling up from that view plays it back; above the first, the hero takes over.
+ *
+ * Layout (globals.css): the section sits in `.escena-proyectos`, which is (projects − 1) ×
+ * paso px taller than it, and the section is `position: sticky` under the header. Project i
+ * sits at scroll `inicio + i × paso`. Without the JS (phone, reduced motion, short window)
+ * nothing is pinned and the tabs work by click.
+ */
+
+import { copiaQuieta, soloDecorado } from '@/movimiento/copias'
+import { SE_VA } from '@/movimiento/curvas'
+import { CONSULTA, coincide, prefiereMenosMovimiento, rellenoSuperior } from '@/movimiento/entorno'
+import {
+  duenaDelScroll,
+  elScrollEsDeOtra,
+  hayNavegacion,
+  tomarElScroll,
+  vigilarNavegacion,
+  type Retencion,
+} from '@/movimiento/directorDeScroll'
+import { armarSalida, revelarAlAterrizar } from './salidaDeProyectos'
+
+/** Scroll room between two projects, as a share of the window height. */
+const PASO = 0.75
+
+/** How long one change of project plays (the panels' slide), in ms. */
+export const DURACION_CAMBIO = 600
+
+/** Which way a change goes: to the next tab (right) or the previous one (left). */
+export type Sentido = 'adelante' | 'atras'
+
+/** The same room the section needs to fit one screen (ProyectosDestacados.module.css). */
+export function puedeFijar() {
+  return coincide(CONSULTA.pantallaAmplia) && !prefiereMenosMovimiento()
+}
+
+/**
+ * Pins the section inside `contenedor`. Scrolling calls `alCambiar(indice)` one project at a
+ * time; past the last one, the next scroll down plays the way out to the view `siguiente`
+ * (a selector) and lands on it, and scrolling up from it plays the way back. `ir(indice)`
+ * puts the scroll on a project chosen by hand (click or keys) and holds the scroll while it
+ * plays; `desmontar()` undoes everything.
+ */
+export function montarPestanasConScroll(
+  contenedor: HTMLElement,
+  cantidad: number,
+  alCambiar: (indice: number) => void,
+  siguiente: string,
+) {
+  const ultimo = cantidad - 1
+  let paso = 0
+  let activo = 0
+  let ultimoScroll = window.scrollY
+  /** While something plays: this scene owns the scroll, and keeps it on `ancla`. */
+  let bloqueo: { retencion: Retencion; ancla: number } | null = null
+  /** The way out to the next view (or back), while it plays. */
+  let salida: ReturnType<typeof armarSalida> | null = null
+  let reloj = 0
+  let cuadro = 0
+
+  /** Scroll at which the section reaches the header and gets pinned. The wrapper never moves. */
+  const inicio = () => contenedor.getBoundingClientRect().top + window.scrollY - rellenoSuperior()
+  // Positions are rounded to whole px, so the edges of the pinned stretch allow 1px either way.
+  const posicion = (indice: number) => Math.round(inicio() + indice * paso)
+  const seccion = () => contenedor.firstElementChild as HTMLElement | null
+  const vistaSiguiente = () => document.querySelector<HTMLElement>(siguiente)
+  /** Scroll at which the next view sits under the header, as a link to it leaves it. */
+  const llegada = () => {
+    const vista = vistaSiguiente()
+    if (!vista) return null
+    // Its layout place: not the 28px its fade-in still moves it down until it shows.
+    const corrimiento = new DOMMatrixReadOnly(getComputedStyle(vista).transform).m42
+    const tope = vista.getBoundingClientRect().top - corrimiento
+    return Math.round(tope + window.scrollY - rellenoSuperior())
+  }
+
+  const limpiar = () => {
+    contenedor.style.removeProperty('--recorrido-proyectos')
+    contenedor.style.removeProperty('--tope-proyectos')
+    contenedor.removeAttribute('data-fijada')
+    paso = 0
+  }
+
+  /**
+   * Puts the scroll on `ancla` and holds it there. Only called while the scroll is free (each
+   * change checks it first), so taking it never fails.
+   */
+  const bloquear = (ancla: number) => {
+    window.scrollTo({ top: ancla, behavior: 'instant' })
+    ultimoScroll = window.scrollY
+    const retencion = tomarElScroll('proyectos')
+    if (retencion) bloqueo = { retencion, ancla }
+  }
+  /** Lets the scroll go once the wheel calms down (a trackpad's leftover momentum). */
+  const desbloquear = () => bloqueo?.retencion.soltarAlCalmarse(() => (bloqueo = null))
+
+  const terminarTodo = () => {
+    clearTimeout(reloj)
+    salida?.quitar()
+    salida = null
+    bloqueo?.retencion.soltar()
+    bloqueo = null
+  }
+
+  /** Shows project `indice`, puts the scroll on it and holds the scroll until it has played. */
+  const cambiar = (indice: number) => {
+    if (duenaDelScroll()) return
+    activo = indice
+    alCambiar(indice)
+    bloquear(posicion(indice))
+    reloj = window.setTimeout(desbloquear, DURACION_CAMBIO)
+  }
+
+  /** From the last project to the next view: plays the way out, then lands on the view. */
+  const salir = () => {
+    const desde = seccion()
+    const hacia = vistaSiguiente()
+    if (!desde || !hacia || duenaDelScroll()) return
+    bloquear(posicion(ultimo))
+    // The real view's first screen shows at once (it is off screen now): the copy is taken
+    // from it as it will be, and nothing fades in after the landing.
+    revelarAlAterrizar(hacia, window.innerHeight)
+    const escena = armarSalida(desde, hacia)
+    salida = escena
+    void escena.reproducir('adelante').then(() => {
+      if (salida !== escena) return
+      // Lands where the copy was.
+      const destino = llegada() ?? window.scrollY
+      if (bloqueo) bloqueo.ancla = destino
+      window.scrollTo({ top: destino, behavior: 'instant' })
+      ultimoScroll = window.scrollY
+      escena.quitar()
+      salida = null
+      desbloquear()
+    })
+  }
+
+  /** From the next view back to the last project: the same, backwards. */
+  const volver = () => {
+    const desde = seccion()
+    const hacia = vistaSiguiente()
+    if (!desde || !hacia || duenaDelScroll()) return
+    if (activo !== ultimo) alCambiar((activo = ultimo))
+    const escena = armarSalida(desde, hacia)
+    escena.alFinal()
+    salida = escena
+    bloquear(posicion(ultimo))
+    void escena.reproducir('atras').then(() => {
+      if (salida !== escena) return
+      escena.quitar()
+      salida = null
+      desbloquear()
+    })
+  }
+
+  const actualizar = () => {
+    const scroll = window.scrollY
+    const anterior = ultimoScroll
+    ultimoScroll = scroll
+    if (!paso) return
+    if (bloqueo) {
+      // While something plays the scroll stays put: the browser's own smooth scrolling
+      // (started by the first wheel ticks) would otherwise drift it.
+      if (Math.abs(scroll - bloqueo.ancla) >= 1) {
+        window.scrollTo({ top: bloqueo.ancla, behavior: 'instant' })
+        ultimoScroll = window.scrollY
+      }
+      return
+    }
+    // Another scene (the hero's transition) owns the scroll: its scroll is not a gesture.
+    if (elScrollEsDeOtra('proyectos')) return
+    const desplazado = scroll - inicio()
+    const movimiento = scroll - anterior
+    const navegando = hayNavegacion()
+    // Between the last project and the next view the page never rests: scrolling there
+    // plays the way out (down) or back (up). Not while a link of the page scrolls past.
+    const destino = llegada()
+    const fin = posicion(ultimo)
+    if (!navegando && destino !== null && scroll > fin + 1 && scroll < destino - 1) {
+      if (movimiento >= 1) salir()
+      else if (movimiento <= -1) volver()
+      return
+    }
+    // Outside the pinned stretch the tabs only follow along, with no change played.
+    if (desplazado < -1) {
+      if (activo !== 0) alCambiar((activo = 0))
+      return
+    }
+    if (desplazado > ultimo * paso + 1) {
+      if (activo !== ultimo) alCambiar((activo = ultimo))
+      return
+    }
+    // A link scrolling past: the tabs follow the scroll, one by one, with no hold.
+    if (navegando) {
+      const indice = Math.min(ultimo, Math.max(0, Math.round(desplazado / paso)))
+      if (indice !== activo) alCambiar((activo = indice))
+      return
+    }
+    // Just arrived from outside the pinned stretch: that is not a scroll to change.
+    const fijada = (d: number) => d >= -1 && d <= ultimo * paso + 1
+    if (!fijada(anterior - inicio())) return
+    if (Math.abs(movimiento) < 1) return
+    const proximo = activo + (movimiento > 0 ? 1 : -1)
+    // Up past the first project: the hero takes over.
+    if (proximo < 0 || proximo > ultimo) return
+    cambiar(proximo)
+  }
+
+  const disponer = () => {
+    terminarTodo()
+    limpiar()
+    if (!puedeFijar()) return
+    paso = Math.round(window.innerHeight * PASO)
+    contenedor.style.setProperty('--recorrido-proyectos', `${paso * ultimo}px`)
+    contenedor.style.setProperty('--tope-proyectos', `${rellenoSuperior()}px`)
+    contenedor.setAttribute('data-fijada', '')
+    // Start from wherever the scroll is (a reload can land anywhere).
+    const desplazado = window.scrollY - inicio()
+    const indice = Math.min(ultimo, Math.max(0, Math.round(desplazado / paso)))
+    if (indice !== activo) alCambiar((activo = indice))
+    ultimoScroll = window.scrollY
+  }
+
+  const alDesplazar = () => {
+    cancelAnimationFrame(cuadro)
+    cuadro = requestAnimationFrame(actualizar)
+  }
+  const alCambiarTamano = () => {
+    cancelAnimationFrame(cuadro)
+    cuadro = requestAnimationFrame(disponer)
+  }
+
+  // Next frame: the hero's layout (which places this wrapper) is set by then.
+  cuadro = requestAnimationFrame(disponer)
+  const dejarDeVigilar = vigilarNavegacion()
+  window.addEventListener('scroll', alDesplazar, { passive: true })
+  window.addEventListener('resize', alCambiarTamano)
+
+  return {
+    /** A tab was chosen by hand: while pinned, the scroll moves to it (unseen) and holds. */
+    ir(indice: number) {
+      if (!paso || bloqueo || indice === activo) {
+        if (!bloqueo) activo = indice
+        return
+      }
+      const desplazado = window.scrollY - inicio()
+      // Outside the pinned stretch, or while another scene owns the scroll: no scroll to move.
+      if (desplazado < -1 || desplazado > ultimo * paso + 1 || duenaDelScroll()) {
+        activo = indice
+        return
+      }
+      cambiar(indice)
+    },
+    desmontar() {
+      dejarDeVigilar()
+      cancelAnimationFrame(cuadro)
+      window.removeEventListener('scroll', alDesplazar)
+      window.removeEventListener('resize', alCambiarTamano)
+      terminarTodo()
+      limpiar()
+    },
+  }
+}
+
+/**
+ * The project that leaves slides out the other way while the new one comes in (the new one
+ * slides in with CSS: ProyectosDestacados.module.css). It is a still copy laid over the old
+ * panel, inert and hidden from screen readers; React's markup is not touched. Returns
+ * whether it plays (not on a phone, with reduced motion or without Web Animations).
+ */
+export function despedirPanel(panel: HTMLElement | null, sentido: Sentido) {
+  if (!panel || typeof panel.animate !== 'function' || !panel.getClientRects().length) return false
+  if (prefiereMenosMovimiento()) return false
+  const copia = copiaQuieta(panel)
+  copia.removeAttribute('role')
+  copia.removeAttribute('aria-labelledby')
+  soloDecorado(copia)
+  Object.assign(copia.style, {
+    position: 'absolute',
+    left: `${panel.offsetLeft}px`,
+    top: `${panel.offsetTop}px`,
+    width: `${panel.offsetWidth}px`,
+    height: `${panel.offsetHeight}px`,
+    margin: '0',
+  })
+  panel.after(copia)
+  const salida = sentido === 'adelante' ? -56 : 56
+  copia
+    .animate(
+      [
+        { opacity: 1, transform: 'none' },
+        { opacity: 0, transform: `translateX(${salida}px)` },
+      ],
+      { duration: DURACION_CAMBIO * 0.6, easing: SE_VA, fill: 'forwards' },
+    )
+    .finished.then(
+      () => copia.remove(),
+      () => copia.remove(),
+    )
+  return true
+}

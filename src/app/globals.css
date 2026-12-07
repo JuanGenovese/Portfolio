@@ -183,6 +183,34 @@ html:has(#carga:not([data-estado='saliendo']):not([data-estado='listo'])) .apare
   z-index: 1;
 }
 
+/*
+ * Scroll-driven tabs of the featured project (ProyectosDestacados + pestanasConScroll.ts).
+ * The wrapper takes the hero's overlap, so the section still lands under the header; on
+ * desktop the JS gives it room to stay pinned while the scroll walks through the tabs.
+ */
+.escena-proyectos {
+  position: relative;
+  z-index: 1;
+  margin-top: var(--solape-escena, 0px);
+}
+
+.escena-proyectos::after {
+  content: '';
+  display: block;
+  height: var(--recorrido-proyectos, 0px);
+}
+
+.escena-proyectos[data-fijada] > #proyecto-destacado {
+  position: sticky;
+  top: var(--tope-proyectos, 0px);
+  /*
+   * While pinned, the hero keeps scrolling up behind the see-through header: the section's
+   * color reaches up under the header and covers it. A shadow, not a pseudo-element: the
+   * section clips its overflow, and an element's own shadow is not clipped.
+   */
+  box-shadow: 0 calc(-1 * var(--tope-proyectos, 0px)) 0 var(--oscuro);
+}
+
 /* "Saltar al contenido": hidden until it gets the keyboard focus, then over the header. */
 .saltar {
   position: fixed;

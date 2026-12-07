@@ -103,6 +103,15 @@
   transform: scaleX(1);
 }
 
+/*
+ * The underline travels the way the change goes: to the next tab, the old one leaves to the
+ * right and the new one comes in from the left; back to the previous one, the other way.
+ */
+.pestanas[data-sentido='adelante'] .pestana[aria-selected='false'] .subrayado,
+.pestanas[data-sentido='atras'] .pestana[aria-selected='true'] .subrayado {
+  transform-origin: right;
+}
+
 /* Panel: text on the left, the demo on the right; stacked on a phone. */
 .panel {
   display: flex;
@@ -110,6 +119,37 @@
   /* Top, not center: centered against a tall demo the text dropped halfway down. */
   align-items: flex-start;
   gap: 48px 64px;
+}
+
+/* Changing project: the next one comes in from the right, the previous one from the left. */
+.panel[data-sentido='adelante'] {
+  animation-name: desdeLaDerecha;
+}
+
+.panel[data-sentido='atras'] {
+  animation-name: desdeLaIzquierda;
+}
+
+@keyframes desdeLaDerecha {
+  from {
+    opacity: 0;
+    transform: translateX(56px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes desdeLaIzquierda {
+  from {
+    opacity: 0;
+    transform: translateX(-56px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .info {

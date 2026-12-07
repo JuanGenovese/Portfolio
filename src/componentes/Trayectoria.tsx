@@ -9,6 +9,7 @@ import {
   TECNOLOGIAS,
   type Tecnologia,
 } from '@/contenido/trayectoria'
+import { ID } from '@/movimiento/marcas'
 import { Revelar } from './Revelar'
 import estilos from './Trayectoria.module.css'
 
@@ -75,7 +76,7 @@ export function Trayectoria() {
   return (
     // On a phone personal projects and experience share one screen, without the filter.
     <div className={`pantalla ${estilos.tramo}`}>
-      <Revelar id="proyectos" className={`contenedor ${estilos.proyectos}`}>
+      <Revelar id={ID.proyectos} className={`contenedor ${estilos.proyectos}`}>
         <div className={estilos.titulos}>
           <h2 className={`titulo ${estilos.h2}`}>
             Proyectos personales<span className="solo-escritorio"> y experiencia</span>

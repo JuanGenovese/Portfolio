@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import {
   PROYECTO_DESTACADO,
   PROYECTOS_DESTACADOS,
@@ -10,6 +10,13 @@ import { DemoCompras } from './demos/DemoCompras'
 import { DemoExpediente } from './demos/DemoExpediente'
 import { DemoMbta } from './demos/DemoMbta'
 import { DemoProyectos } from './demos/DemoProyectos'
+import {
+  DURACION_CAMBIO,
+  despedirPanel,
+  montarPestanasConScroll,
+  type Sentido,
+} from './pestanasConScroll'
+import { ancla, ID, MARCA_DE_PESTANAS, marcaDeSalida } from '@/movimiento/marcas'
 import { ProyectosAcordeon } from './ProyectosAcordeon'
 import estilos from './ProyectosDestacados.module.css'
 import { Revelar } from './Revelar'
@@ -22,11 +29,64 @@ const DEMOS: Record<ClaveDeProyecto, () => React.JSX.Element> = {
 }
 
 export function ProyectosDestacados() {
-  const [activo, setActivo] = useState(0)
+  const [{ activo, sentido }, setEstado] = useState<{ activo: number; sentido?: Sentido }>({
+    activo: 0,
+  })
   const pestanas = useRef<(HTMLButtonElement | null)[]>([])
+  const escena = useRef<HTMLDivElement>(null)
+  const scroll = useRef<ReturnType<typeof montarPestanasConScroll> | null>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const actual = useRef(0)
+  /** Until when the change in course plays: no other change starts before it ends. */
+  const ocupadoHasta = useRef(0)
   const base = useId()
   const proyecto = PROYECTOS_DESTACADOS[activo]!
   const Demo = DEMOS[proyecto.clave]
+
+  /** The old project slides out one way while the new one slides in from the other. */
+  const mostrar = useCallback((indice: number) => {
+    const antes = actual.current
+    if (indice === antes) return
+    const sentido: Sentido = indice > antes ? 'adelante' : 'atras'
+    // Only a change that animates holds the next one back.
+    if (despedirPanel(panel.current, sentido)) {
+      ocupadoHasta.current = performance.now() + DURACION_CAMBIO
+    }
+    actual.current = indice
+    setEstado({ activo: indice, sentido })
+  }, [])
+
+  /**
+   * Chosen by hand (click or keys): the scroll follows, so the next scroll goes on from here.
+   * While a change plays it is ignored, so a change never stays halfway.
+   */
+  const setActivo = useCallback(
+    (indice: number) => {
+      if (performance.now() < ocupadoHasta.current) return false
+      mostrar(indice)
+      scroll.current?.ir(indice)
+      return true
+    },
+    [mostrar],
+  )
+
+  // Desktop: the section stays pinned and the scroll walks through the tabs.
+  useEffect(() => {
+    const nodo = escena.current
+    if (!nodo) return
+    // After the last project, the scroll goes on to "Proyectos personales y experiencia".
+    const montado = montarPestanasConScroll(
+      nodo,
+      PROYECTOS_DESTACADOS.length,
+      mostrar,
+      ancla(ID.proyectos),
+    )
+    scroll.current = montado
+    return () => {
+      montado.desmontar()
+      scroll.current = null
+    }
+  }, [mostrar])
 
   function conTeclado(evento: KeyboardEvent<HTMLButtonElement>) {
     const ultimo = PROYECTOS_DESTACADOS.length - 1
@@ -38,95 +98,122 @@ export function ProyectosDestacados() {
     }[evento.key]
     if (destino === undefined) return
     evento.preventDefault()
-    setActivo(destino)
-    pestanas.current[destino]?.focus()
+    if (setActivo(destino)) pestanas.current[destino]?.focus()
   }
 
   return (
-    <section id="proyecto-destacado" className={`pantalla ${estilos.seccion}`}>
-      <div aria-hidden="true" className={estilos.grilla} />
-      <div aria-hidden="true" className={`derivar ${estilos.mancha}`} />
-      <div aria-hidden="true" className={`destello ${estilos.linea}`} />
+    <div ref={escena} className="escena-proyectos">
+      <section id={ID.proyectoDestacado} className={`pantalla ${estilos.seccion}`}>
+        <div aria-hidden="true" className={estilos.grilla} />
+        <div aria-hidden="true" className={`derivar ${estilos.mancha}`} />
+        <div aria-hidden="true" className={`destello ${estilos.linea}`} />
 
-      <Revelar className={`contenedor ${estilos.contenido}`}>
-        <div className={estilos.cabecera}>
-          <h2 className={`titulo ${estilos.h2}`}>Proyecto destacado</h2>
-          {/* Phone: one line each, then the list (DESIGN.md §9). */}
-          <div className={`solo-movil ${estilos.presentacionMovil}`}>
-            <p className={estilos.intro}>
-              <strong>{PROYECTO_DESTACADO.nombre}.</strong> {PROYECTO_DESTACADO.bajadaCorta}
-            </p>
-            <p className={estilos.avisoMovil}>
-              <span aria-hidden="true" className={`latir ${estilos.puntoAviso}`} />
-              {PROYECTO_DESTACADO.avisoCorto}
-            </p>
-          </div>
-          <div className={`solo-movil ${estilos.acordeon}`}>
-            <ProyectosAcordeon demos={DEMOS} />
+        <Revelar className={`contenedor ${estilos.contenido}`}>
+          <div className={estilos.cabecera}>
+            <h2 className={`titulo ${estilos.h2}`} {...marcaDeSalida('izquierda', 0)}>
+              Proyecto destacado
+            </h2>
+            {/* Phone: one line each, then the list (DESIGN.md §9). */}
+            <div className={`solo-movil ${estilos.presentacionMovil}`}>
+              <p className={estilos.intro}>
+                <strong>{PROYECTO_DESTACADO.nombre}.</strong> {PROYECTO_DESTACADO.bajadaCorta}
+              </p>
+              <p className={estilos.avisoMovil}>
+                <span aria-hidden="true" className={`latir ${estilos.puntoAviso}`} />
+                {PROYECTO_DESTACADO.avisoCorto}
+              </p>
+            </div>
+            <div className={`solo-movil ${estilos.acordeon}`}>
+              <ProyectosAcordeon demos={DEMOS} />
+            </div>
+
+            {/* marcaDeSalida: what slides out, and which way, on the way to the next view. */}
+            <div className={`solo-escritorio ${estilos.presentacion}`}>
+              <p className={estilos.intro} {...marcaDeSalida('izquierda', 1)}>
+                <strong>{PROYECTO_DESTACADO.nombre}.</strong> {PROYECTO_DESTACADO.descripcion}
+              </p>
+              <p className={estilos.aviso} {...marcaDeSalida('derecha', 0)}>
+                <span aria-hidden="true" className={`latir ${estilos.puntoAviso}`} />
+                {PROYECTO_DESTACADO.aviso}
+              </p>
+            </div>
+            <div
+              role="tablist"
+              aria-label={`Partes de ${PROYECTO_DESTACADO.nombre}`}
+              className={`solo-escritorio ${estilos.pestanas}`}
+              data-sentido={sentido}
+              {...MARCA_DE_PESTANAS}
+            >
+              {PROYECTOS_DESTACADOS.map((p, i) => (
+                <button
+                  key={p.clave}
+                  ref={(nodo) => {
+                    pestanas.current[i] = nodo
+                  }}
+                  type="button"
+                  role="tab"
+                  id={`${base}-${p.clave}`}
+                  aria-selected={i === activo}
+                  aria-controls={`${base}-panel`}
+                  tabIndex={i === activo ? 0 : -1}
+                  className={estilos.pestana}
+                  onClick={() => setActivo(i)}
+                  onKeyDown={conTeclado}
+                >
+                  {p.pestana}
+                  <span aria-hidden="true" className={estilos.subrayado} />
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className={`solo-escritorio ${estilos.presentacion}`}>
-            <p className={estilos.intro}>
-              <strong>{PROYECTO_DESTACADO.nombre}.</strong> {PROYECTO_DESTACADO.descripcion}
-            </p>
-            <p className={estilos.aviso}>
-              <span aria-hidden="true" className={`latir ${estilos.puntoAviso}`} />
-              {PROYECTO_DESTACADO.aviso}
-            </p>
-          </div>
           <div
-            role="tablist"
-            aria-label={`Partes de ${PROYECTO_DESTACADO.nombre}`}
-            className={`solo-escritorio ${estilos.pestanas}`}
+            key={proyecto.clave}
+            ref={panel}
+            role="tabpanel"
+            id={`${base}-panel`}
+            aria-labelledby={`${base}-${proyecto.clave}`}
+            className={`aparecer solo-escritorio ${estilos.panel}`}
+            data-sentido={sentido}
+            style={
+              {
+                // It comes in as the old one goes, and ends with the change.
+                '--duracion': `${DURACION_CAMBIO * 0.8}ms`,
+                '--retraso': `${DURACION_CAMBIO * 0.2}ms`,
+              } as React.CSSProperties
+            }
           >
-            {PROYECTOS_DESTACADOS.map((p, i) => (
-              <button
-                key={p.clave}
-                ref={(nodo) => {
-                  pestanas.current[i] = nodo
-                }}
-                type="button"
-                role="tab"
-                id={`${base}-${p.clave}`}
-                aria-selected={i === activo}
-                aria-controls={`${base}-panel`}
-                tabIndex={i === activo ? 0 : -1}
-                className={estilos.pestana}
-                onClick={() => setActivo(i)}
-                onKeyDown={conTeclado}
-              >
-                {p.pestana}
-                <span aria-hidden="true" className={estilos.subrayado} />
-              </button>
-            ))}
+            <div className={estilos.info} data-angosta={proyecto.clave !== 'expediente'}>
+              {/* The label goes with the title, the stack with the description. */}
+              <p className={estilos.etiqueta} {...marcaDeSalida('izquierda', 2)}>
+                {proyecto.etiqueta}
+              </p>
+              <h3 className={`titulo ${estilos.h3}`} {...marcaDeSalida('izquierda', 2)}>
+                {proyecto.titulo}
+              </h3>
+              <p className={estilos.descripcion} {...marcaDeSalida('izquierda', 3)}>
+                {proyecto.descripcion}
+              </p>
+              {proyecto.resumen ? (
+                <p className={estilos.resumen} {...marcaDeSalida('izquierda', 3)}>
+                  {proyecto.resumen}
+                </p>
+              ) : (
+                <ul
+                  className={estilos.stack}
+                  aria-label="Tecnologías"
+                  {...marcaDeSalida('izquierda', 3)}
+                >
+                  {proyecto.stack.map((tecnologia) => (
+                    <li key={tecnologia}>{tecnologia}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <Demo />
           </div>
-        </div>
-
-        <div
-          key={proyecto.clave}
-          role="tabpanel"
-          id={`${base}-panel`}
-          aria-labelledby={`${base}-${proyecto.clave}`}
-          className={`aparecer solo-escritorio ${estilos.panel}`}
-          style={{ '--duracion': '0.5s' } as React.CSSProperties}
-        >
-          <div className={estilos.info} data-angosta={proyecto.clave !== 'expediente'}>
-            <p className={estilos.etiqueta}>{proyecto.etiqueta}</p>
-            <h3 className={`titulo ${estilos.h3}`}>{proyecto.titulo}</h3>
-            <p className={estilos.descripcion}>{proyecto.descripcion}</p>
-            {proyecto.resumen ? (
-              <p className={estilos.resumen}>{proyecto.resumen}</p>
-            ) : (
-              <ul className={estilos.stack} aria-label="Tecnologías">
-                {proyecto.stack.map((tecnologia) => (
-                  <li key={tecnologia}>{tecnologia}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-          <Demo />
-        </div>
-      </Revelar>
-    </section>
+        </Revelar>
+      </section>
+    </div>
   )
 }
