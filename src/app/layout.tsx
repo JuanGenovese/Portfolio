@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
+import { SITIO } from '@/contenido/sitio'
+import { CONTACTO } from '@/contenido/trayectoria'
 import { SCRIPT_DEL_TEMA, TEMA_PRINCIPAL } from '@/tema/tema'
 import './globals.css'
 
@@ -27,10 +29,11 @@ const plexMono = localFont({
 
 const TITULO = 'Juan Cruz Genovese · Desarrollador Full Stack'
 const DESCRIPCION =
-  'Entiendo el negocio. Construyo el sistema que lo resuelve. Desarrollador Full Stack en Córdoba, Argentina.'
+  'Desarrollador Full Stack en Córdoba, Argentina. Python/FastAPI, Vue, React, Node y PostgreSQL. Sistemas de gestión pública de punta a punta. Descargá mi CV.'
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://juangenovese.tech'),
+  // The domain in production. Canonical, og:url and the shared image are built from it.
+  metadataBase: new URL(SITIO),
   title: TITULO,
   description: DESCRIPCION,
   alternates: { canonical: '/' },
@@ -42,7 +45,22 @@ export const metadata: Metadata = {
     title: TITULO,
     description: DESCRIPCION,
   },
-  twitter: { card: 'summary', title: TITULO, description: DESCRIPCION },
+  twitter: { card: 'summary_large_image', title: TITULO, description: DESCRIPCION },
+}
+
+/** Who the site is about, for search engines (schema.org Person). */
+const PERSONA = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Juan Cruz Genovese',
+  jobTitle: 'Desarrollador Full Stack',
+  url: SITIO,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Córdoba',
+    addressCountry: 'AR',
+  },
+  sameAs: [CONTACTO.linkedin, CONTACTO.github],
 }
 
 export const viewport: Viewport = {
@@ -63,6 +81,10 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_DEL_TEMA }} />
       </head>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSONA) }}
+        />
         {/* Without JavaScript nothing would reveal the sections: show them as they are. */}
         <noscript>
           <style>{'.revelar{opacity:1;transform:none}'}</style>
