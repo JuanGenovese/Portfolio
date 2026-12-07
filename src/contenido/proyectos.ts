@@ -5,12 +5,11 @@
 export const PROYECTO_DESTACADO = {
   nombre: 'Prototipo Municipal',
   descripcion:
-    'Prototipo de plataforma de gobierno digital que reproduce, a escala reducida, el tipo de sistemas en los que trabaje para la Municipalidad de Córdoba. La aplicación está organizada en cuatro módulos funcionales e intercomunicados, cada uno accesible desde su propia pestaña y con una demo operativa.',
-  aviso:
-    'Proyecto en etapas finales de desarrollo. Mientras tanto, podés probar la demo interactiva de cada parte.',
+    'Una plataforma de gobierno digital a escala reducida, con el tipo de sistemas en los que trabajé para la Municipalidad de Córdoba. Tiene cuatro módulos, cada uno en su pestaña y con su propia demo interactiva.',
+  aviso: 'El proyecto está en desarrollo. Mientras tanto, podés probar la demo de cada módulo.',
   /** Phone: the description and the notice, each in one line (DESIGN.md §9). */
-  bajadaCorta: 'Cuatro módulos conectados, cada uno con su demo.',
-  avisoCorto: 'En etapas finales de desarrollo.',
+  bajadaCorta: 'Cuatro módulos, cada uno con su demo.',
+  avisoCorto: 'En desarrollo.',
 }
 
 export type ClaveDeProyecto = 'expediente' | 'mbta' | 'proyectos' | 'compras'
@@ -37,7 +36,7 @@ export const PROYECTOS_DESTACADOS: readonly ProyectoDestacado[] = [
     etiqueta: 'En desarrollo',
     titulo: 'Expediente digital',
     descripcion:
-      'Sistema de trámites de punta a punta: se inicia un expediente, se adjuntan documentos y el expediente pasa entre áreas con su historial completo.',
+      'Sistema de trámites de punta a punta: iniciás un expediente, le adjuntás documentos y pasa entre áreas con su historial completo.',
     stack: ['React + TypeScript', 'Node + Express', 'REST', 'PostgreSQL', 'Redis', 'Docker'],
   },
   {
@@ -47,7 +46,7 @@ export const PROYECTOS_DESTACADOS: readonly ProyectoDestacado[] = [
     etiqueta: 'En desarrollo',
     titulo: 'MBTA',
     descripcion:
-      'Gestion de altas y bajas de proveedores internos de servicios (Monotributistas y Becarios) y sus cuentas de Tarjeta Activa.',
+      'Gestión de altas y bajas de proveedores internos de servicios (Monotributistas y Becarios) y sus cuentas de Tarjeta Activa.',
     stack: ['React + TypeScript', 'Node + Express', 'REST', 'PostgreSQL', 'Docker'],
     resumen: 'React + TypeScript, Node + Express, REST, PostgreSQL y Docker.',
   },
@@ -65,11 +64,11 @@ export const PROYECTOS_DESTACADOS: readonly ProyectoDestacado[] = [
   {
     clave: 'compras',
     resumenCorto: 'Contratación de proveedores: directa o por subasta',
-    pestana: 'Compras',
+    pestana: 'Compras Digitales',
     etiqueta: 'En desarrollo',
-    titulo: 'Compras',
+    titulo: 'Compras Digitales',
     descripcion:
-      'Gestion la contratación de proveedores externos de productos y servicios de la Municipalidad, en dos modalidades: contratación directa, donde los interesados se postulan subiendo la documentación requerida, y subasta, del proyecto completo o por renglones.',
+      'Gestiona la contratación de proveedores externos de productos y servicios de la Municipalidad, en dos modalidades: contratación directa, donde los interesados se postulan subiendo la documentación requerida, y subasta, del proyecto completo o por renglones.',
     stack: ['React + TypeScript', 'Node + Express', 'REST', 'PostgreSQL', 'Redis', 'Docker'],
     resumen: 'React + TypeScript, Node + Express, REST, PostgreSQL, Redis y Docker.',
   },

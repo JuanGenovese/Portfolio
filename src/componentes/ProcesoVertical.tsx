@@ -1,7 +1,7 @@
 'use client'
 
 import { useId, useState } from 'react'
-import { ETAPAS, SEGUNDOS_POR_ETAPA } from '@/contenido/sitio'
+import { ETAPAS, SEGUNDOS_POR_ETAPA, SUBTITULO_PROCESO } from '@/contenido/sitio'
 import estilos from './ProcesoVertical.module.css'
 
 /**
@@ -26,7 +26,7 @@ export function ProcesoVertical({ id }: { id: string }) {
         <h2 id={`${base}-titulo`} className={`titulo ${estilos.titulo}`}>
           Cómo trabajo
         </h2>
-        <p className={estilos.subtitulo}>Spec-Driven Development con agentes de IA</p>
+        <p className={estilos.subtitulo}>{SUBTITULO_PROCESO}</p>
       </div>
 
       <ol className={estilos.pasos}>

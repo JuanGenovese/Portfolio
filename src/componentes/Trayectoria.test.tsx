@@ -54,12 +54,14 @@ describe('Proyectos personales y experiencia', () => {
     expect(screen.queryByText(/\[.+\]/)).toBeNull()
   })
 
-  it('los repositorios llevan al perfil de GitHub, en otra pestaña', () => {
+  it('cada proyecto lleva a su repositorio, en otra pestaña', () => {
     render(<Trayectoria />)
-    for (const link of screen.getAllByRole('link', { name: 'Repositorio' })) {
-      expect(link).toHaveAttribute('target', '_blank')
-      expect(link).toHaveAttribute('href', 'https://github.com/JuanGenovese')
-    }
+    const repos = screen.getAllByRole('link', { name: /^Ver repositorio de / })
+    for (const link of repos) expect(link).toHaveAttribute('target', '_blank')
+    expect(screen.getAllByRole('link', { name: 'Ver repositorio de Chusetts' })[0]).toHaveAttribute(
+      'href',
+      'https://github.com/santiagorivasjordan/chusetts',
+    )
   })
 
   it('en el celular todos los puestos arrancan cerrados y la formación se pliega', async () => {
@@ -80,9 +82,9 @@ describe('Proyectos personales y experiencia', () => {
     expect(formacion).toHaveAttribute('aria-expanded', 'false')
     await usuario.click(formacion)
     expect(formacion).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByRole('link', { name: 'Repositorio de Chusetts' })).toHaveAttribute(
+    expect(screen.getAllByRole('link', { name: 'Ver repositorio de Chusetts' })[0]).toHaveAttribute(
       'href',
-      'https://github.com/JuanGenovese',
+      'https://github.com/santiagorivasjordan/chusetts',
     )
   })
 })

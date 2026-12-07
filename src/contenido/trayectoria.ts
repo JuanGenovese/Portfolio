@@ -25,7 +25,7 @@ export interface ProyectoPersonal {
   etiquetas: readonly Tecnologia[]
 }
 
-/** Every "Repositorio" link goes to the GitHub profile. */
+/** Projects without their own public repository link to the GitHub profile. */
 const PERFIL_DE_GITHUB = 'https://github.com/JuanGenovese'
 
 export const PROYECTOS_PERSONALES: readonly ProyectoPersonal[] = [
@@ -40,10 +40,11 @@ export const PROYECTOS_PERSONALES: readonly ProyectoPersonal[] = [
   },
   {
     nombre: 'Chusetts',
-    descripcion: 'Sistema de gestión para una cervecería.',
+    descripcion:
+      'Sistema de gestión simple para una cervecería: stock, ventas, caja, movimientos y gastos.',
     stack: 'Python, Streamlit, SQLite',
-    resumenCorto: 'Gestión de una cervecería · Python y Streamlit',
-    repositorio: PERFIL_DE_GITHUB,
+    resumenCorto: 'Stock, ventas y caja de una cervecería · Python y Streamlit',
+    repositorio: 'https://github.com/santiagorivasjordan/chusetts',
     etiquetas: ['Python'],
   },
 ]
@@ -70,17 +71,17 @@ export const EXPERIENCIA: readonly Puesto[] = [
     actual: true,
     rol: 'Desarrollador Full Stack',
     logros: [
-      'MBTA: desarrollé funcionalidades en PHP (backend) y TypeScript/Vue (frontend). Después migré el backend a FastAPI y rediseñé la base de datos: de un esquema sin relaciones a un modelo normalizado con claves foráneas y lógica de negocio.',
-      'Gestión de Proyectos: construí desde cero una plataforma full stack que integra las secretarías municipales con la intendencia y mejora la trazabilidad administrativa.',
+      'MBTA (altas y bajas de monotributistas y becarios, y cuentas de Tarjeta Activa): desarrollé funcionalidades en PHP (backend) y TypeScript/Vue (frontend). Después migré el backend a FastAPI y rediseñé la base de datos: de un esquema sin relaciones a un modelo normalizado con claves foráneas y lógica de negocio.',
+      'Gestión de proyectos: construí desde cero una plataforma full stack que integra las secretarías municipales con la intendencia y mejora la trazabilidad administrativa.',
       'Compras: mantenimiento y soporte en producción, en contacto constante con los implementadores.',
-      'Procedimientos y funciones almacenadas en PostgreSQL; arquitecturas monolíticas y de microservicios; frontend con Vue, Quasar y Tailwind.',
+      'También: procedimientos y funciones almacenadas en PostgreSQL, arquitecturas monolíticas y de microservicios, y frontend con Vue, Quasar y Tailwind.',
     ],
     stack: 'Python, FastAPI, PHP, Vue, PostgreSQL',
     etiquetas: ['Python', 'PHP', 'Vue', 'TypeScript', 'PostgreSQL'],
   },
   {
     clave: 'aha',
-    periodo: 'Octubre 2026 a hoy · marzo a septiembre 2024',
+    periodo: 'Octubre 2026 a hoy · antes, de marzo a septiembre 2024',
     lugar: 'Asociación Herpetológica Argentina',
     actual: true,
     rol: 'Infraestructura y backend (freelance)',

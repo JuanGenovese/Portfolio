@@ -37,22 +37,24 @@ export const ETAPAS: readonly Etapa[] = [
   {
     numero: '2',
     nombre: 'Definir',
-    descripcion:
-      'Traduzco las necesidades del cliente y del negocio en un plan de acción técnico claro.',
+    descripcion: 'Paso las necesidades del cliente y del negocio a un plan técnico claro.',
   },
   {
     numero: '3',
     nombre: 'Construir',
     descripcion:
-      'Desarrollo la base de datos, el backend y la interfaz, con agentes de IA y revisión propia.',
+      'Desarrollo la base de datos, el backend y la interfaz con agentes de IA, y reviso lo que generan.',
   },
   {
     numero: '4',
     nombre: 'Entregar',
-    descripcion:
-      'Después de las pruebas correspondientes, se despliega en producción, ajustado al uso real.',
+    descripcion: 'Lo pruebo, lo despliego en producción y lo ajusto según el uso real.',
   },
 ]
+
+/** Under the "Cómo trabajo" title, on desktop and on the phone. */
+export const SUBTITULO_PROCESO =
+  'Spec-Driven Development: primero defino qué hay que construir y después lo construyo con agentes de IA.'
 
 export const STACK_ACTUAL = ['FastAPI', 'Vue + TypeScript', 'PostgreSQL'] as const
 

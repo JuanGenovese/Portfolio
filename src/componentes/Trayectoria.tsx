@@ -121,7 +121,7 @@ export function Trayectoria() {
                 href={proyecto.repositorio}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Repositorio de ${proyecto.nombre}`}
+                aria-label={`Ver repositorio de ${proyecto.nombre}`}
                 className={`solo-movil ${estilos.irAlRepo}`}
               >
                 <svg
@@ -139,12 +139,18 @@ export function Trayectoria() {
                 </svg>
               </a>
               <p className={`solo-escritorio ${estilos.descripcion}`}>{proyecto.descripcion}</p>
-              <p className={`solo-escritorio ${estilos.stack}`}>
-                {proyecto.stack} ·{' '}
-                <a href={proyecto.repositorio} target="_blank" rel="noopener noreferrer">
-                  Repositorio
+              <div className={`solo-escritorio ${estilos.stack}`}>
+                <p>{proyecto.stack}</p>
+                <a
+                  href={proyecto.repositorio}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Ver repositorio de ${proyecto.nombre}`}
+                  className={estilos.repo}
+                >
+                  Ver repositorio <span aria-hidden="true">↗</span>
                 </a>
-              </p>
+              </div>
             </li>
           ))}
         </ul>
@@ -154,7 +160,7 @@ export function Trayectoria() {
         <div className={estilos.columnaTitulo}>
           <h2 className={`titulo ${estilos.h2}`}>Experiencia</h2>
           <p className={`solo-escritorio ${estilos.ayuda}`}>
-            Tocá cada puesto para ver el detalle.
+            Abrí cada puesto para ver el detalle.
           </p>
         </div>
         <div className={estilos.linea}>

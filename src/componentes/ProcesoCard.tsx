@@ -1,7 +1,7 @@
 'use client'
 
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { ETAPAS, SEGUNDOS_POR_ETAPA, STACK_ACTUAL } from '@/contenido/sitio'
+import { ETAPAS, SEGUNDOS_POR_ETAPA, STACK_ACTUAL, SUBTITULO_PROCESO } from '@/contenido/sitio'
 import estilos from './ProcesoCard.module.css'
 
 /**
@@ -50,10 +50,10 @@ export function ProcesoCard() {
         <div className={estilos.cabecera}>
           <div>
             <h2 className={estilos.titulo}>Cómo trabajo</h2>
-            <p className={estilos.subtitulo}>Spec-Driven Development con agentes de IA</p>
+            <p className={estilos.subtitulo}>{SUBTITULO_PROCESO}</p>
           </div>
           <p className={estilos.ayuda} aria-hidden="true">
-            Tocá una etapa
+            Elegí una etapa
           </p>
         </div>
 

@@ -127,6 +127,15 @@
   color: var(--texto-3);
 }
 
+/* A real target (44px tall), on its own line under the stack. */
+.repo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-weight: 600;
+}
+
 /* Experience ------------------------------------------------------------------------------ */
 
 .experiencia {

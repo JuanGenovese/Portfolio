@@ -18,12 +18,14 @@ describe('Proyecto destacado', () => {
     expect(within(panel()).getByRole('heading', { name: 'Expediente digital' })).toBeVisible()
     expect(within(panel()).getByText('En desarrollo')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Proyecto destacado' })).toBeInTheDocument()
-    expect(screen.getByRole('tablist', { name: 'Partes de Prototipo Municipal' })).toBeInTheDocument()
-    expect(screen.getByText(/Proyecto en etapas finales de desarrollo/)).toBeVisible()
+    expect(
+      screen.getByRole('tablist', { name: 'Partes de Prototipo Municipal' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/El proyecto está en desarrollo/)).toBeVisible()
     expect(within(panel()).queryByRole('link')).toBeNull()
 
-    await usuario.click(screen.getByRole('tab', { name: 'Compras' }))
-    expect(within(panel()).getByRole('heading', { name: 'Compras' })).toBeInTheDocument()
+    await usuario.click(screen.getByRole('tab', { name: 'Compras Digitales' }))
+    expect(within(panel()).getByRole('heading', { name: 'Compras Digitales' })).toBeInTheDocument()
     expect(within(panel()).getByText('En desarrollo')).toBeInTheDocument()
 
     await usuario.keyboard('{ArrowRight}')
@@ -60,7 +62,9 @@ describe('Proyecto destacado', () => {
     expect(within(panel()).getByRole('button', { name: 'Martín Gómez' })).toBeDisabled()
     expect(within(panel()).getByText(/\$ 50\.000/)).toBeInTheDocument()
 
-    await usuario.click(within(panel()).getByRole('button', { name: 'Dar de baja Lucía Fernández' }))
+    await usuario.click(
+      within(panel()).getByRole('button', { name: 'Dar de baja Lucía Fernández' }),
+    )
     expect(within(panel()).getByText(/TA-0031 también pasa a baja/)).toBeVisible()
     expect(within(panel()).getByRole('button', { name: 'Dar de alta TA-0031' })).toBeDisabled()
     expect(
@@ -68,7 +72,9 @@ describe('Proyecto destacado', () => {
     ).toBeVisible()
 
     // Back in alta, the account still waits for its own alta.
-    await usuario.click(within(panel()).getByRole('button', { name: 'Dar de alta Lucía Fernández' }))
+    await usuario.click(
+      within(panel()).getByRole('button', { name: 'Dar de alta Lucía Fernández' }),
+    )
     expect(within(panel()).getByText(/hay que darla de alta a mano/)).toBeVisible()
     await usuario.click(within(panel()).getByRole('button', { name: 'Dar de alta TA-0031' }))
     expect(within(panel()).getByText(/\$ 50\.000/)).toBeInTheDocument()
@@ -96,7 +102,7 @@ describe('Proyecto destacado', () => {
   it('Compras: documentos con barra y renglones con un solo proveedor', async () => {
     const usuario = userEvent.setup()
     render(<ProyectosDestacados />)
-    await usuario.click(screen.getByRole('tab', { name: 'Compras' }))
+    await usuario.click(screen.getByRole('tab', { name: 'Compras Digitales' }))
     for (const documento of ['Propuesta técnica', 'Propuesta económica', 'Certificado fiscal']) {
       await usuario.click(within(panel()).getByRole('button', { name: `Subir ${documento}` }))
     }

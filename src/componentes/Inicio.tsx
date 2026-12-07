@@ -32,7 +32,8 @@ export function Inicio() {
               <span className="solo-escritorio">
                 Relevo lo que necesita el cliente, lo bajo a una solución clara y la llevo de punta
                 a punta: base de datos, API e interfaz. Hoy lo hago en Ciudad Inteligente, en la
-                Municipalidad de Córdoba.
+                Municipalidad de Córdoba, donde migré el backend de MBTA de PHP a FastAPI y construí
+                desde cero la plataforma de Gestión de proyectos.
               </span>
               <span className="solo-movil">
                 Relevo lo que necesita el cliente y lo llevo de punta a punta: base de datos, API e
@@ -45,7 +46,7 @@ export function Inicio() {
                 download={NOMBRE_DEL_CV}
                 className={`btn esquina ${estilos.primario}`}
               >
-                Descargar CV
+                Descargar CV (PDF)
               </a>
               <a href="#proyecto-destacado" className={`btn ${estilos.secundario}`}>
                 Ver el proyecto<span className="solo-escritorio">&nbsp;destacado</span>
