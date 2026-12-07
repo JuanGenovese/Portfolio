@@ -40,6 +40,66 @@ export function puedeFijar() {
   return coincide(CONSULTA.pantallaAmplia) && !prefiereMenosMovimiento()
 }
 
+/** What a scroll asks of the pinned tabs. */
+export type Gesto =
+  | { tipo: 'nada' }
+  /** From the last project to the next view, or back from it. */
+  | { tipo: 'salir' }
+  | { tipo: 'volver' }
+  /** The tabs only follow the scroll: no change played, no hold. */
+  | { tipo: 'mostrar'; indice: number }
+  /** A change to play, holding the scroll meanwhile. */
+  | { tipo: 'cambiar'; indice: number }
+
+/**
+ * Reads a scroll from `anterior` to `scroll` (px) over the pinned tabs: `inicio` is where the
+ * stretch starts, with a project every `paso` px up to `ultimo`; `llegada`, where the next
+ * view lands (if there is one); `navegando`, whether a link of the page is scrolling past.
+ */
+export function leerGesto({
+  scroll,
+  anterior,
+  inicio,
+  paso,
+  ultimo,
+  activo,
+  llegada,
+  navegando,
+}: {
+  scroll: number
+  anterior: number
+  inicio: number
+  paso: number
+  ultimo: number
+  activo: number
+  llegada: number | null
+  navegando: boolean
+}): Gesto {
+  const desplazado = scroll - inicio
+  const movimiento = scroll - anterior
+  const largo = ultimo * paso
+  // Between the last project and the next view the page never rests: scrolling there
+  // plays the way out (down) or back (up). Not while a link of the page scrolls past.
+  const fin = Math.round(inicio + largo)
+  if (!navegando && llegada !== null && scroll > fin + 1 && scroll < llegada - 1) {
+    if (movimiento >= 1) return { tipo: 'salir' }
+    if (movimiento <= -1) return { tipo: 'volver' }
+    return { tipo: 'nada' }
+  }
+  // Outside the pinned stretch the tabs only follow along, with no change played.
+  if (desplazado < -1) return { tipo: 'mostrar', indice: 0 }
+  if (desplazado > largo + 1) return { tipo: 'mostrar', indice: ultimo }
+  // A link scrolling past: the tabs follow the scroll, one by one, with no hold.
+  if (navegando) return { tipo: 'mostrar', indice: indiceEn(desplazado, paso, ultimo) }
+  // Just arrived from outside the pinned stretch: that is not a scroll to change.
+  if (!dentroDelTramo(anterior - inicio, largo)) return { tipo: 'nada' }
+  if (Math.abs(movimiento) < 1) return { tipo: 'nada' }
+  const proximo = activo + (movimiento > 0 ? 1 : -1)
+  // Up past the first project: the hero takes over.
+  if (proximo < 0 || proximo > ultimo) return { tipo: 'nada' }
+  return { tipo: 'cambiar', indice: proximo }
+}
+
 /**
  * Pins the section inside `contenedor`. Scrolling asks for one project at a time
  * (`mostrar(indice)`); past the last one, the next scroll down plays the way out to the view
@@ -81,8 +141,6 @@ export function montarPestanasConScroll(
   const inicio = () => contenedor.getBoundingClientRect().top + window.scrollY - rellenoSuperior()
   // Positions are rounded to whole px, so the edges of the pinned stretch allow 1px either way.
   const posicion = (indice: number) => Math.round(inicio() + indice * paso)
-  /** The project whose place is nearest to `desplazado` px into the pinned stretch. */
-  const indiceDe = (desplazado: number) => indiceEn(desplazado, paso, ultimo)
   const seccion = () => contenedor.firstElementChild as HTMLElement | null
   const vistaSiguiente = () => document.querySelector<HTMLElement>(siguiente)
   /** Scroll at which the next view sits under the header, as a link to it leaves it. */
@@ -194,39 +252,20 @@ export function montarPestanasConScroll(
     }
     // Another scene (the hero's transition) owns the scroll: its scroll is not a gesture.
     if (elScrollEsDeOtra('proyectos')) return
-    const desplazado = scroll - inicio()
-    const movimiento = scroll - anterior
-    const navegando = hayNavegacion()
-    // Between the last project and the next view the page never rests: scrolling there
-    // plays the way out (down) or back (up). Not while a link of the page scrolls past.
-    const destino = llegada()
-    const fin = posicion(ultimo)
-    if (!navegando && destino !== null && scroll > fin + 1 && scroll < destino - 1) {
-      if (movimiento >= 1) salir()
-      else if (movimiento <= -1) volver()
-      return
-    }
-    // Outside the pinned stretch the tabs only follow along, with no change played.
-    if (desplazado < -1) {
-      mostrar(0)
-      return
-    }
-    if (desplazado > ultimo * paso + 1) {
-      mostrar(ultimo)
-      return
-    }
-    // A link scrolling past: the tabs follow the scroll, one by one, with no hold.
-    if (navegando) {
-      mostrar(indiceDe(desplazado))
-      return
-    }
-    // Just arrived from outside the pinned stretch: that is not a scroll to change.
-    if (!dentroDelTramo(anterior - inicio(), ultimo * paso)) return
-    if (Math.abs(movimiento) < 1) return
-    const proximo = activo() + (movimiento > 0 ? 1 : -1)
-    // Up past the first project: the hero takes over.
-    if (proximo < 0 || proximo > ultimo) return
-    cambiar(proximo)
+    const gesto = leerGesto({
+      scroll,
+      anterior,
+      inicio: inicio(),
+      paso,
+      ultimo,
+      activo: activo(),
+      llegada: llegada(),
+      navegando: hayNavegacion(),
+    })
+    if (gesto.tipo === 'salir') salir()
+    else if (gesto.tipo === 'volver') volver()
+    else if (gesto.tipo === 'mostrar') mostrar(gesto.indice)
+    else if (gesto.tipo === 'cambiar') cambiar(gesto.indice)
   }
 
   const disponer = () => {
@@ -238,7 +277,7 @@ export function montarPestanasConScroll(
     contenedor.style.setProperty('--tope-proyectos', `${rellenoSuperior()}px`)
     contenedor.setAttribute('data-fijada', '')
     // Start from wherever the scroll is (a reload can land anywhere).
-    mostrar(indiceDe(window.scrollY - inicio()))
+    mostrar(indiceEn(window.scrollY - inicio(), paso, ultimo))
     ultimoScroll = window.scrollY
   }
 
@@ -267,8 +306,7 @@ export function montarPestanasConScroll(
      */
     seguir(indice: number) {
       if (!paso || bloqueo || duenaDelScroll()) return
-      const desplazado = window.scrollY - inicio()
-      if (desplazado < -1 || desplazado > ultimo * paso + 1) return
+      if (!dentroDelTramo(window.scrollY - inicio(), ultimo * paso)) return
       fijarEn(indice)
     },
     desmontar() {

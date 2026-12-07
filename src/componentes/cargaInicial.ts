@@ -138,16 +138,103 @@ function estirar(capa: HTMLElement, icono: HTMLElement, alto: number) {
   })
 }
 
+type Parte = (nombre: ParteDeCarga) => HTMLElement
+
+/** 2a. The file lies flat (quickly): it loses its tilt and its 3D edges. */
+async function aplanar(capa: HTMLElement, parte: Parte) {
+  await Promise.all([
+    parte('cuerpo').animate(
+      [{ transform: 'rotateX(16deg) rotateY(-24deg)' }, { transform: 'none' }],
+      { duration: APLANAR_MS, easing: 'ease-out', fill: 'forwards' },
+    ).finished,
+    ...[...capa.querySelectorAll<HTMLElement>(selectorDeCarga('canto'))].map(
+      (canto) =>
+        canto.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: APLANAR_MS,
+          fill: 'forwards',
+        }).finished,
+    ),
+  ])
+}
+
+/**
+ * 3. The bar takes over from the file, from the same spot and size, and fills the width of
+ * the screen while the percentage counts up at its right end.
+ */
+function cargar(barra: HTMLElement, porcentaje: HTMLElement, alto: number) {
+  const titulo = document.querySelector(`${ancla(ID.proyectoDestacado)} h2`)
+  if (titulo) {
+    const letra = getComputedStyle(titulo)
+    Object.assign(porcentaje.style, {
+      fontSize: letra.fontSize,
+      fontWeight: letra.fontWeight,
+      fontStretch: letra.fontStretch,
+      letterSpacing: letra.letterSpacing,
+    })
+  }
+  Object.assign(barra.style, {
+    height: `${alto}px`,
+    width: `${ANCHO_INICIAL}px`,
+    visibility: 'visible',
+  })
+  Object.assign(porcentaje.style, { bottom: `${alto + 12}px`, visibility: 'visible' })
+  return new Promise<void>((listo) => {
+    const inicio = performance.now()
+    const cuadro = (ahora: number) => {
+      const avance = avanceDeCarga((ahora - inicio) / CARGA_MS)
+      const ancho = ANCHO_INICIAL + avance * (window.innerWidth - ANCHO_INICIAL)
+      barra.style.width = `${ancho}px`
+      porcentaje.textContent = `${Math.round(avance * 100)}%`
+      // Right edge of the label on the right end of the bar.
+      porcentaje.style.transform = `translateX(${Math.max(0, ancho - porcentaje.offsetWidth)}px)`
+      if (ahora - inicio < CARGA_MS) requestAnimationFrame(cuadro)
+      else listo()
+    }
+    requestAnimationFrame(cuadro)
+  })
+}
+
+/**
+ * 4. Full: the bar grows up to the top of the screen (its bottom stays put). The percentage
+ * would be pushed off the top, so it goes as the bar starts to grow.
+ */
+async function crecer(barra: HTMLElement, porcentaje: HTMLElement, alto: number) {
+  porcentaje.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' })
+  await barra.animate([{ height: `${alto}px` }, { height: `${window.innerHeight}px` }], {
+    duration: CRECER_MS,
+    easing: PAREJA,
+    fill: 'forwards',
+  }).finished
+}
+
+/**
+ * 5. The bar is the whole screen now: the dark background goes, and the bar shrinks from the
+ * bottom up (its top stays put), full width all the time, uncovering the page.
+ */
+async function destapar(capa: HTMLElement, barra: HTMLElement) {
+  capa.style.background = 'transparent'
+  barra.getAnimations().forEach((animacion) => animacion.cancel())
+  Object.assign(barra.style, {
+    top: '0',
+    bottom: 'auto',
+    height: `${window.innerHeight}px`,
+    width: '100%',
+    transformOrigin: '50% 0',
+  })
+  capa.dataset.estado = 'saliendo'
+  await barra.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(0)' }], {
+    duration: CERRAR_MS,
+    easing: FUERTE,
+    fill: 'forwards',
+  }).finished
+}
+
 export async function reproducirCarga() {
   const capa = document.getElementById(ID.carga)
   if (!capa || capa.dataset.estado) return
   alVolverDeUnReinicio()
   capa.dataset.estado = 'esperando'
-  const parte = (nombre: ParteDeCarga) => capa.querySelector<HTMLElement>(selectorDeCarga(nombre))!
-  const terminar = () => {
-    capa.dataset.estado = 'listo'
-    capa.getAnimations({ subtree: true }).forEach((animacion) => animacion.cancel())
-  }
+  const parte: Parte = (nombre) => capa.querySelector<HTMLElement>(selectorDeCarga(nombre))!
 
   try {
     await paginaLista()
@@ -159,91 +246,26 @@ export async function reproducirCarga() {
       return
     }
 
-    // 2. Pulled into the corner. First the file lies flat (quickly), then it behaves like
-    // rubber: its bottom-left corner is pulled into the corner of the screen and leads, the
-    // other corners follow later (the far one, last), so it stretches that way and finally
-    // gathers into the start of the bar, taking on the bar's colors on the way.
+    // 2. Pulled into the corner. First the file lies flat, then it behaves like rubber: its
+    // bottom-left corner is pulled into the corner of the screen and leads, the other corners
+    // follow later (the far one, last), so it stretches that way and finally gathers into the
+    // start of the bar, taking on the bar's colors on the way.
     capa.dataset.estado = 'tirando'
     const icono = parte('icono')
     const alto = document.querySelector('header')?.getBoundingClientRect().height ?? 64
     icono.style.animation = 'none'
-    await Promise.all([
-      parte('cuerpo').animate(
-        [{ transform: 'rotateX(16deg) rotateY(-24deg)' }, { transform: 'none' }],
-        { duration: APLANAR_MS, easing: 'ease-out', fill: 'forwards' },
-      ).finished,
-      ...[...capa.querySelectorAll<HTMLElement>(selectorDeCarga('canto'))].map(
-        (canto) =>
-          canto.animate([{ opacity: 1 }, { opacity: 0 }], {
-            duration: APLANAR_MS,
-            fill: 'forwards',
-          }).finished,
-      ),
-    ])
+    await aplanar(capa, parte)
     await estirar(capa, icono, alto)
-    // 3. The bar takes over from the file, from the same spot and size.
+
     const barra = parte('barra')
     const porcentaje = parte('porcentaje')
-    const titulo = document.querySelector(`${ancla(ID.proyectoDestacado)} h2`)
-    if (titulo) {
-      const letra = getComputedStyle(titulo)
-      Object.assign(porcentaje.style, {
-        fontSize: letra.fontSize,
-        fontWeight: letra.fontWeight,
-        fontStretch: letra.fontStretch,
-        letterSpacing: letra.letterSpacing,
-      })
-    }
-    Object.assign(barra.style, {
-      height: `${alto}px`,
-      width: `${ANCHO_INICIAL}px`,
-      visibility: 'visible',
-    })
-    Object.assign(porcentaje.style, { bottom: `${alto + 12}px`, visibility: 'visible' })
     capa.dataset.estado = 'cargando'
-    await new Promise<void>((listo) => {
-      const inicio = performance.now()
-      const cuadro = (ahora: number) => {
-        const avance = avanceDeCarga((ahora - inicio) / CARGA_MS)
-        const ancho = ANCHO_INICIAL + avance * (window.innerWidth - ANCHO_INICIAL)
-        barra.style.width = `${ancho}px`
-        porcentaje.textContent = `${Math.round(avance * 100)}%`
-        // Right edge of the label on the right end of the bar.
-        porcentaje.style.transform = `translateX(${Math.max(0, ancho - porcentaje.offsetWidth)}px)`
-        if (ahora - inicio < CARGA_MS) requestAnimationFrame(cuadro)
-        else listo()
-      }
-      requestAnimationFrame(cuadro)
-    })
-
-    // 4. Full: the bar grows up to the top of the screen (its bottom stays put). The
-    // percentage would be pushed off the top, so it goes as the bar starts to grow.
-    porcentaje.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' })
-    await barra.animate([{ height: `${alto}px` }, { height: `${window.innerHeight}px` }], {
-      duration: CRECER_MS,
-      easing: PAREJA,
-      fill: 'forwards',
-    }).finished
-
-    // 5. The bar is the whole screen now: the dark background goes, and the bar shrinks from
-    // the bottom up (its top stays put), full width all the time, uncovering the page.
-    capa.style.background = 'transparent'
-    barra.getAnimations().forEach((animacion) => animacion.cancel())
-    Object.assign(barra.style, {
-      top: '0',
-      bottom: 'auto',
-      height: `${window.innerHeight}px`,
-      width: '100%',
-      transformOrigin: '50% 0',
-    })
-    capa.dataset.estado = 'saliendo'
-    await barra.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(0)' }], {
-      duration: CERRAR_MS,
-      easing: FUERTE,
-      fill: 'forwards',
-    }).finished
+    await cargar(barra, porcentaje, alto)
+    await crecer(barra, porcentaje, alto)
+    await destapar(capa, barra)
   } finally {
-    terminar()
+    capa.dataset.estado = 'listo'
+    capa.getAnimations({ subtree: true }).forEach((animacion) => animacion.cancel())
   }
 }
 

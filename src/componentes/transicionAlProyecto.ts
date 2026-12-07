@@ -36,8 +36,34 @@ import {
   vigilarNavegacion,
 } from '@/movimiento/directorDeScroll'
 
+/** A part of the timeline: when it starts and how long it takes, in ms. */
+interface Tramo {
+  inicio: number
+  duracion: number
+}
+const fin = ({ inicio, duracion }: Tramo) => inicio + duracion
+
+/** How long a word takes to go up into its line. */
+const ESCONDER = 420
+
+/** The timeline of the transition, in ms. Each part that follows another starts from it. */
+const LINEA = (() => {
+  /** 1. The button's text goes up into its line. */
+  const textoDelBoton: Tramo = { inicio: 0, duracion: 320 }
+  /** 2. Title, then lead, line by line: when the first line goes, and the step to the next. */
+  const titulo = { inicio: 80, escalon: 90 }
+  const bajada = { inicio: 300, escalon: 60 }
+  /** 3. "Descargar CV" flies to the header… */
+  const vuelo: Tramo = { inicio: 140, duracion: 700 }
+  /** …and the header's button takes the hit as it lands. */
+  const golpe: Tramo = { inicio: fin(vuelo), duracion: 380 }
+  /** 4. The button grows over the view below the header. */
+  const telon: Tramo = { inicio: 400, duracion: 760 }
+  return { textoDelBoton, titulo, bajada, vuelo, golpe, telon }
+})()
+
 /** The whole timeline, in ms. Scrolling maps 0–RECORRIDO px onto 0–DURACION ms. */
-const DURACION = 1220
+const DURACION = Math.max(fin(LINEA.golpe), fin(LINEA.telon))
 /**
  * How much scroll the transition spans, as a share of the window height. It plays by itself
  * once started, so this sets the room it plays over, not how fast it goes.
@@ -153,7 +179,7 @@ function partirEnPalabras(raiz: HTMLElement) {
  * The text slides up and is cut at the top of its own line, as if it went back into it: the
  * clip grows from the top exactly as fast as the text rises.
  */
-function esconderEnSuRenglon(elemento: HTMLElement, retraso: number, duracion = 420) {
+function esconderEnSuRenglon(elemento: HTMLElement, retraso: number, duracion = ESCONDER) {
   return elemento.animate(
     [
       // The top of the clip is the top of the line: whatever rises past it is cut. The clip
@@ -166,9 +192,12 @@ function esconderEnSuRenglon(elemento: HTMLElement, retraso: number, duracion = 
 }
 
 /** Line by line, top to bottom. */
-function esconderRenglones(raiz: HTMLElement, inicio: number, paso: number) {
+function esconderRenglones(
+  raiz: HTMLElement,
+  { inicio, escalon }: { inicio: number; escalon: number },
+) {
   return partirEnPalabras(raiz).map(({ palabra, linea }) =>
-    esconderEnSuRenglon(palabra, inicio + linea * paso),
+    esconderEnSuRenglon(palabra, inicio + linea * escalon),
   )
 }
 
@@ -243,11 +272,13 @@ function armarEscena(destino: HTMLElement) {
   textoDelBoton.style.alignItems = 'center'
   textoDelBoton.append(...copiaBoton!.copia.childNodes)
   copiaBoton!.copia.append(textoDelBoton)
-  animaciones.push(esconderEnSuRenglon(textoDelBoton, 0, 320))
+  animaciones.push(
+    esconderEnSuRenglon(textoDelBoton, LINEA.textoDelBoton.inicio, LINEA.textoDelBoton.duracion),
+  )
 
   // 2. Title, then lead, line by line from the top.
-  animaciones.push(...esconderRenglones(copiaTitulo!.copia, 80, 90))
-  animaciones.push(...esconderRenglones(copiaBajada!.copia, 300, 60))
+  animaciones.push(...esconderRenglones(copiaTitulo!.copia, LINEA.titulo))
+  animaciones.push(...esconderRenglones(copiaBajada!.copia, LINEA.bajada))
 
   // 3. "Descargar CV" flies to the header and merges with its button, which takes the hit.
   if (cvDelEncabezado) {
@@ -264,7 +295,7 @@ function armarEscena(destino: HTMLElement) {
             opacity: 0,
           },
         ],
-        { duration: 700, delay: 140, easing: FUERTE, fill: 'both' },
+        { duration: LINEA.vuelo.duracion, delay: LINEA.vuelo.inicio, easing: FUERTE, fill: 'both' },
       ),
       cvDelEncabezado.animate(
         [
@@ -272,7 +303,7 @@ function armarEscena(destino: HTMLElement) {
           { transform: 'scale(1.08)', filter: 'brightness(1.35)' },
           { transform: 'scale(1)', filter: 'brightness(1)' },
         ],
-        { duration: 380, delay: 840, easing: LLEGA },
+        { duration: LINEA.golpe.duracion, delay: LINEA.golpe.inicio, easing: LLEGA },
       ),
     )
   }
@@ -301,12 +332,18 @@ function armarEscena(destino: HTMLElement) {
     width: `${w}px`,
     height: `${h}px`,
   })
-  const tiempo = { duration: 760, delay: 400, easing: FUERTE, fill: 'both' as const }
+  const tiempo = {
+    duration: LINEA.telon.duracion,
+    delay: LINEA.telon.inicio,
+    easing: FUERTE,
+    fill: 'both' as const,
+  }
   animaciones.push(
-    // The button's own box is hidden as the grown one takes its place.
+    // The button's own box is hidden as the grown one takes its place: in the last ms
+    // before it starts to grow.
     copiaBoton!.copia.animate([{ opacity: 1 }, { opacity: 0 }], {
       duration: 1,
-      delay: 399,
+      delay: LINEA.telon.inicio - 1,
       fill: 'both',
     }),
     telon.animate(
