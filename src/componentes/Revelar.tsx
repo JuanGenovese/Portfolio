@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type HTMLAttributes } from 'react'
+import { CLASE } from '@/movimiento/marcas'
 
 /**
  * Fades and lifts its content in the first time 12% of it enters the screen. With reduced
@@ -31,5 +32,12 @@ export function Revelar({ className = '', ...props }: HTMLAttributes<HTMLDivElem
     return () => observador.disconnect()
   }, [])
 
-  return <div ref={elemento} className={`revelar ${className}`} data-visible={visible} {...props} />
+  return (
+    <div
+      ref={elemento}
+      className={`${CLASE.revelar} ${className}`}
+      data-visible={visible}
+      {...props}
+    />
+  )
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { NAVEGACION, NAVEGACION_MOVIL, NOMBRE_DEL_CV, URL_DEL_CV } from '@/contenido/sitio'
+import { marcaDeTransicion } from '@/movimiento/marcas'
 import estilos from './Encabezado.module.css'
 import { SelectorDeTema, SelectorDeTemaMovil } from './SelectorDeTema'
 
@@ -120,6 +121,7 @@ export function Encabezado() {
             href={URL_DEL_CV}
             download={NOMBRE_DEL_CV}
             className={`btn esquina solo-escritorio ${estilos.cv}`}
+            {...marcaDeTransicion('cv-destino')}
             onClick={cerrar}
           >
             Descargar CV

@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react'
 import { NOMBRE_DEL_CV, URL_DEL_CV } from '@/contenido/sitio'
+import { ancla, ID, marcaDeTransicion } from '@/movimiento/marcas'
+import { BotonVerProyecto } from './BotonVerProyecto'
 import estilos from './Inicio.module.css'
 import { ProcesoCard } from './ProcesoCard'
 import { ZonaConBrillo } from './ZonaConBrillo'
@@ -21,14 +23,22 @@ export function Inicio() {
               Full Stack en Córdoba
             </span>
           </p>
-          <h1 className={`titulo aparecer ${estilos.h1}`} style={entrada(0.15)}>
+          <h1
+            className={`titulo aparecer ${estilos.h1}`}
+            style={entrada(0.15)}
+            {...marcaDeTransicion('titulo')}
+          >
             <span className={estilos.renglon}>Entiendo el negocio.</span>
             <span className={`${estilos.renglon} ${estilos.degrade}`}>
               Construyo el sistema que lo resuelve.
             </span>
           </h1>
           <div className={estilos.bajada}>
-            <p className={`aparecer ${estilos.lead}`} style={entrada(0.28)}>
+            <p
+              className={`aparecer ${estilos.lead}`}
+              style={entrada(0.28)}
+              {...marcaDeTransicion('bajada')}
+            >
               <span className="solo-escritorio">
                 Relevo lo que necesita el cliente, lo bajo a una solución clara y la llevo de punta
                 a punta: base de datos, API e interfaz. Hoy lo hago en Ciudad Inteligente, en la
@@ -45,10 +55,14 @@ export function Inicio() {
                 href={URL_DEL_CV}
                 download={NOMBRE_DEL_CV}
                 className={`btn esquina ${estilos.primario}`}
+                {...marcaDeTransicion('cv')}
               >
                 Descargar CV (PDF)
               </a>
-              <a href="#proyecto-destacado" className={`btn ${estilos.secundario}`}>
+              <BotonVerProyecto
+                href={ancla(ID.proyectoDestacado)}
+                className={`btn ${estilos.secundario}`}
+              >
                 Ver el proyecto<span className="solo-escritorio">&nbsp;destacado</span>
                 <svg
                   aria-hidden="true"
@@ -64,7 +78,7 @@ export function Inicio() {
                 >
                   <path d="M12 5v14M6 13l6 6 6-6" />
                 </svg>
-              </a>
+              </BotonVerProyecto>
             </div>
           </div>
           {/* On a phone "Cómo trabajo" is a screen of its own, after the featured project. */}
@@ -74,7 +88,7 @@ export function Inicio() {
         </div>
       </div>
       <a
-        href="#proyecto-destacado"
+        href={ancla(ID.proyectoDestacado)}
         aria-label="Bajar al proyecto destacado"
         className={`solo-movil empujar ${estilos.seguir}`}
       >

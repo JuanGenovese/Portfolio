@@ -1,5 +1,6 @@
 import { Contacto } from '@/componentes/Contacto'
 import { Encabezado } from '@/componentes/Encabezado'
+import { EscenaInicio } from '@/componentes/EscenaInicio'
 import { Inicio } from '@/componentes/Inicio'
 import { PantallaDeCarga } from '@/componentes/PantallaDeCarga'
 import { Pie } from '@/componentes/Pie'
@@ -16,7 +17,9 @@ export default function Pagina() {
       </a>
       <Encabezado />
       <main id="contenido" tabIndex={-1}>
-        <Inicio />
+        <EscenaInicio>
+          <Inicio />
+        </EscenaInicio>
         <ProyectosDestacados />
         {/* Phone only: "Cómo trabajo" as its own screen (on desktop it lives in the hero). */}
         <div className="solo-movil">

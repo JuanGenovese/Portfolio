@@ -163,6 +163,26 @@ html:has(#carga:not([data-estado='saliendo']):not([data-estado='listo'])) .apare
   animation-play-state: paused;
 }
 
+/*
+ * Scroll-driven hero → featured project (EscenaInicio + transicionAlProyecto.ts). The JS sets
+ * the three values on desktop with motion allowed; without them nothing moves.
+ */
+/* Room to stay pinned. A real box, not padding: sticky only moves inside the content box. */
+.escena-inicio::after {
+  content: '';
+  display: block;
+  height: var(--recorrido-escena, 0px);
+}
+
+.escena-pin {
+  position: sticky;
+  top: var(--tope-escena, 0px);
+}
+
+#proyecto-destacado {
+  z-index: 1;
+}
+
 /* "Saltar al contenido": hidden until it gets the keyboard focus, then over the header. */
 .saltar {
   position: fixed;
