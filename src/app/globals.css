@@ -38,7 +38,8 @@
   --ok-fondo: #e6f4ec;
   --ok-texto: #1e6b47;
   --sombra-rgb: 14, 21, 37;
-  --numero-activo: var(--azul-2);
+  /* --azul-2 on white is 4.51:1, right at the edge; --azul leaves room. */
+  --numero-activo: var(--azul);
   --contacto-inicio: var(--oscuro);
   color-scheme: light;
 

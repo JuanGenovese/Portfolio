@@ -71,7 +71,8 @@
 .numero {
   font-family: var(--fuente-mono);
   font-size: 12px;
-  color: var(--texto-4);
+  /* --texto-4 is too faint on white for text (2.5:1); --texto-3 passes AA in both themes. */
+  color: var(--texto-3);
 }
 
 .nombre {
