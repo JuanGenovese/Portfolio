@@ -171,3 +171,11 @@
     overflow: visible;
   }
 }
+
+/* Short laptop screens: a tighter card, so it fits the first screen with the hero. */
+@media (min-width: 768px) and (max-height: 820px) {
+  .tarjeta {
+    padding: 18px 24px 16px;
+    gap: 12px;
+  }
+}

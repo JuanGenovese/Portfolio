@@ -61,7 +61,8 @@
 
 .contenido {
   position: relative;
-  padding-top: clamp(56px, 8vw, 104px);
+  /* Less air on top than other sections: the whole "Cómo trabajo" card fits the first screen. */
+  padding-top: clamp(32px, 4vw, 56px);
   padding-bottom: clamp(72px, 9vw, 112px);
   display: flex;
   flex-wrap: wrap;
@@ -74,7 +75,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 }
 
 .linea {
@@ -113,7 +114,7 @@
 
 .lead {
   flex: 1 1 440px;
-  max-width: 580px;
+  max-width: 660px;
   font-size: 19px;
   color: var(--texto-2);
 }
@@ -123,14 +124,15 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  justify-content: space-between;
+  /* Buttons right after the lead, not pushed to the far right: the eye goes title → lead → CV. */
+  justify-content: flex-start;
   gap: 24px 48px;
 }
 
 /* "Cómo trabajo" runs the full width under the title, the lead and the buttons. */
 .proceso {
   display: flex;
-  margin-top: 16px;
+  margin-top: 4px;
 }
 
 .botones {
@@ -249,5 +251,20 @@
     padding: 12px 0;
     border: 0;
     background: none;
+  }
+}
+
+/* Short laptop screens: a bit smaller, so "Cómo trabajo" still fits the first screen. */
+@media (min-width: 768px) and (max-height: 820px) {
+  .contenido {
+    padding-top: 14px;
+  }
+
+  .h1 {
+    font-size: clamp(40px, 4.2vw, 58px);
+  }
+
+  .lead {
+    font-size: 17px;
   }
 }
