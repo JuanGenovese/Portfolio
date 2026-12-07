@@ -31,10 +31,14 @@ export function Encabezado() {
     const alCrecer = () => escritorio?.matches && setAbierto(false)
     const desborde = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    // The menu covers the page: Tab must not reach what is hidden behind it.
+    const detras = [...document.querySelectorAll('main, footer')]
+    detras.forEach((nodo) => nodo.setAttribute('inert', ''))
     document.addEventListener('keydown', conTecla)
     document.addEventListener('pointerdown', afuera)
     escritorio?.addEventListener('change', alCrecer)
     return () => {
+      detras.forEach((nodo) => nodo.removeAttribute('inert'))
       document.body.style.overflow = desborde
       document.removeEventListener('keydown', conTecla)
       document.removeEventListener('pointerdown', afuera)

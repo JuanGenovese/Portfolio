@@ -143,6 +143,33 @@ button {
   outline-offset: 3px;
 }
 
+/* "Saltar al contenido": hidden until it gets the keyboard focus, then over the header. */
+.saltar {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  background: var(--tinta);
+  color: var(--fondo);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.saltar:focus-visible {
+  transform: none;
+}
+
+/* Focus targets of the skip link and of the hero transition: no frame around a whole section. */
+#contenido:focus,
+#proyecto-destacado:focus {
+  outline: none;
+}
+
 /* Section titles share one recipe; sizes vary per section. */
 .titulo {
   font-weight: 600;

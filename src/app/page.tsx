@@ -9,8 +9,11 @@ import { Trayectoria } from '@/componentes/Trayectoria'
 export default function Pagina() {
   return (
     <>
+      <a href="#contenido" className="saltar">
+        Saltar al contenido
+      </a>
       <Encabezado />
-      <main>
+      <main id="contenido" tabIndex={-1}>
         <Inicio />
         <ProyectosDestacados />
         {/* Phone only: "Cómo trabajo" as its own screen (on desktop it lives in the hero). */}
