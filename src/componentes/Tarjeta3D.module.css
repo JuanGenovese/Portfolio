@@ -1,0 +1,146 @@
+/*
+ * 3D card: a thin slab. The wrapper gives the perspective, the body turns (X, Y and a little
+ * Z) and rises on Z, and inside it sit, from back to front: a soft floor shadow, one slice per
+ * px of thickness (together they read as a solid edge), the card itself and a glare that
+ * follows the mouse. Nothing in the body may clip, filter or fade, or the browser would
+ * flatten the 3D. --rx and --ry come from the component (rest tilt + mouse).
+ */
+.envoltura {
+  --rz: 0deg;
+  --sx: 0px;
+  --sy: 0px;
+  --canto: var(--canto-3d);
+  --sombra: var(--sombra-3d);
+  --brillo: var(--brillo-3d);
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  perspective: 1400px;
+}
+
+/* Cards that always sit on a dark background (demos, contact) keep the dark edge. */
+.oscuro {
+  --canto: #34488f;
+  --sombra: rgba(0, 0, 0, 0.6);
+  --brillo: rgba(255, 255, 255, 0.07);
+}
+
+.cuerpo {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz)) translateZ(0);
+  transition: transform 0.7s var(--suave);
+}
+
+.envoltura[data-activa='true'] .cuerpo {
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz)) translateZ(18px);
+  transition: transform 0.15s ease-out;
+}
+
+.cara {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  transform: translateZ(0);
+}
+
+/* The card fills the face unless it sets its own flex (zero specificity on purpose). */
+:where(.cara) > * {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/*
+ * One slice per px, a touch darker toward the back. Each slice also slides a little down and
+ * to the right, as if you saw the slab from slightly above and to the left: the edge shows
+ * at rest, while the face stays flat and sharp. The mouse tilt adds real 3D on top.
+ */
+.canto {
+  --corte: var(--corte-3d);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: color-mix(in oklab, var(--canto), #000 calc(var(--capa) * 3.5%));
+  transform: translate3d(
+    calc(var(--capa) * 0.45px),
+    calc(var(--capa) * 0.65px),
+    calc(var(--capa) * -1px)
+  );
+}
+
+.sombra {
+  position: absolute;
+  inset: 12% 5% -6%;
+  pointer-events: none;
+  border-radius: 32px;
+  background: var(--sombra);
+  filter: blur(28px);
+  opacity: 0.7;
+  transform: translateZ(-60px) translate(var(--sx), var(--sy));
+  transition:
+    transform 0.7s var(--suave),
+    opacity 0.7s var(--suave);
+}
+
+.envoltura[data-activa='true'] .sombra {
+  opacity: 1;
+  transition:
+    transform 0.15s ease-out,
+    opacity 0.3s ease-out;
+}
+
+.brillo {
+  --corte: var(--corte-3d);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    560px circle at var(--gx, 50%) var(--gy, 50%),
+    var(--brillo),
+    transparent 45%
+  );
+  opacity: 0;
+  transform: translateZ(1px);
+  transition: opacity 0.5s ease;
+}
+
+.envoltura[data-activa='true'] .brillo {
+  opacity: 1;
+}
+
+/*
+ * Flat: a scroll scene that grows the card (the contact block) lays it flat and hides the
+ * edge, shadow and glare, which would show around a card the size of the screen.
+ */
+.envoltura[data-plana='true'] .cuerpo {
+  transform: none;
+}
+
+.envoltura[data-plana='true'] .canto,
+.envoltura[data-plana='true'] .sombra,
+.envoltura[data-plana='true'] .brillo {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+/* Phone: no 3D. The card lays out as if the wrapper were not there (DESIGN.md §9: lighter). */
+@media (max-width: 767px) {
+  .envoltura,
+  .cuerpo,
+  .cara {
+    display: contents;
+  }
+
+  .sombra,
+  .canto,
+  .brillo {
+    display: none;
+  }
+}

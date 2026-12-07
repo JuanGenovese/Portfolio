@@ -7,6 +7,10 @@
   --texto-2: #3d4552;
   --texto-3: #5a6270;
   --fondo: #ffffff;
+  /* 3D cards (Tarjeta3D): edge, floor shadow and mouse glare. */
+  --canto-3d: #b9c4da;
+  --sombra-3d: rgba(14, 21, 37, 0.22);
+  --brillo-3d: rgba(255, 255, 255, 0.45);
   --superficie: #f3f5f8;
   --borde: #e3e6ea;
   --borde-2: #d5dae1;
@@ -66,6 +70,9 @@
   --texto-cuerpo: #d4dae5;
   --etapa: #98a2b6;
   --fondo: #0e1422;
+  --canto-3d: #34488f;
+  --sombra-3d: rgba(0, 0, 0, 0.6);
+  --brillo-3d: rgba(255, 255, 255, 0.07);
   --superficie: #151c2e;
   --superficie-2: #172038;
   --borde: #222b40;

@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { Tarjeta3D } from '../Tarjeta3D'
 import estilos from './Demo.module.css'
 
 /** The gradient-bordered card every demo lives in, labelled "Demo ilustrativa". */
@@ -13,15 +14,22 @@ export function PanelDeDemo({
   children: ReactNode
 }) {
   return (
-    <div className={`esquina ${estilos.borde}`} style={{ '--base': `${base}px` } as CSSProperties}>
-      <div className={`esquina ${estilos.panel}`}>
-        <div className={estilos.cabecera}>
-          <p className={estilos.titulo}>{titulo}</p>
-          <p className={estilos.aviso}>Demo ilustrativa</p>
+    <Tarjeta3D
+      corte={22}
+      tono="oscuro"
+      className={estilos.envoltura3d}
+      style={{ '--base': `${base}px` } as CSSProperties}
+    >
+      <div className={`esquina ${estilos.borde}`}>
+        <div className={`esquina ${estilos.panel}`}>
+          <div className={estilos.cabecera}>
+            <p className={estilos.titulo}>{titulo}</p>
+            <p className={estilos.aviso}>Demo ilustrativa</p>
+          </div>
+          {children}
         </div>
-        {children}
       </div>
-    </div>
+    </Tarjeta3D>
   )
 }
 

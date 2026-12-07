@@ -1,5 +1,10 @@
 /* Shared look of the demo panels in the dark section. */
 
+/* The 3D wrapper takes the card's place in the row; the card fills it. */
+.envoltura3d {
+  flex: 1 1 var(--base, 460px);
+}
+
 .borde {
   --corte: 22px;
   flex: 1 1 var(--base, 460px);
