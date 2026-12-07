@@ -81,8 +81,7 @@ export function DemoMbta() {
               onClick={() => setEstado((actual) => vincular(actual, beneficiario))}
             >
               {ENTIDADES_MBTA[beneficiario].id}
-              {elegido &&
-                (ENTIDADES_MBTA[beneficiario].femenino ? ' (vinculada)' : ' (vinculado)')}
+              {elegido && (ENTIDADES_MBTA[beneficiario].femenino ? ' (vinculada)' : ' (vinculado)')}
             </button>
           )
         })}
