@@ -14,11 +14,27 @@
   color: var(--texto-3);
 }
 
+/* Reload icon: a 44px square target, the icon turns a little on hover. */
 .arriba {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
   color: var(--texto-3);
+}
+
+.arriba:hover {
+  color: var(--tinta);
+}
+
+.arriba svg {
+  transition: transform 0.4s var(--suave);
+}
+
+.arriba:hover svg {
+  transform: rotate(180deg);
 }
 
 @media (max-width: 767px) {

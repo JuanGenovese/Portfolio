@@ -1,3 +1,4 @@
+import { BotonReiniciar } from './BotonReiniciar'
 import estilos from './Pie.module.css'
 
 export function Pie() {
@@ -5,9 +6,7 @@ export function Pie() {
     <footer className={estilos.pie}>
       <div className={`contenedor ${estilos.fila}`}>
         <span>Juan Cruz Genovese, 2026</span>
-        <a href="#inicio" className={estilos.arriba}>
-          Volver arriba
-        </a>
+        <BotonReiniciar className={estilos.arriba} />
       </div>
     </footer>
   )
