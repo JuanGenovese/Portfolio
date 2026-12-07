@@ -120,6 +120,33 @@
   color: var(--tinta);
 }
 
+/* Small laptops and tablets: everything in one row, nothing wraps under the brand. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .barra {
+    gap: 12px;
+  }
+
+  .marca {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+
+  .nav {
+    flex-wrap: nowrap;
+    gap: 4px 16px;
+    font-size: 14px;
+  }
+
+  .link,
+  .cv {
+    white-space: nowrap;
+  }
+
+  .cv {
+    padding: 10px 14px;
+  }
+}
+
 @media (max-width: 767px) {
   /* A 60px bar: the brand, the CV shortcut and the hamburger, with no borders. */
   .barra {
