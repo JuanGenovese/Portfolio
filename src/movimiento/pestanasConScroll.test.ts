@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { leerGesto } from './pestanasConScroll'
+import { leerGesto, leerRueda } from './pestanasConScroll'
 
 // Four projects pinned from 1000px, one every 500px: the last one sits at 2500px and the
 // next view lands at 3500px.
@@ -51,5 +51,37 @@ describe('leerGesto', () => {
   it('mientras pasa un enlace, las pestañas siguen el scroll sin retener', () => {
     expect(gesto(1000, 1800, { navegando: true })).toEqual({ tipo: 'mostrar', indice: 2 })
     expect(gesto(2400, 3000, { navegando: true })).toEqual({ tipo: 'mostrar', indice: 3 })
+  })
+})
+
+const rueda = (scroll: number, delta: number, cambios: Partial<typeof base> = {}) => {
+  const { inicio, paso, ultimo, activo, llegada } = { ...base, ...cambios }
+  return leerRueda({ scroll, delta, inicio, paso, ultimo, activo, llegada })
+}
+
+describe('leerRueda', () => {
+  it('fijada, cada giro pide el proyecto de al lado, por chico o grande que sea', () => {
+    expect(rueda(1500, 2)).toEqual({ tipo: 'cambiar', indice: 2 })
+    expect(rueda(1500, -2)).toEqual({ tipo: 'cambiar', indice: 0 })
+    expect(rueda(1500, 2000)).toEqual({ tipo: 'cambiar', indice: 2 })
+  })
+
+  it('después del último, sale a la vista siguiente; sin vista siguiente, no es suyo', () => {
+    expect(rueda(2500, 100, { activo: 3 })).toEqual({ tipo: 'salir' })
+    expect(rueda(2500, 100, { activo: 3, llegada: null })).toEqual({ tipo: 'nada' })
+  })
+
+  it('arriba del primero no es suyo: lo toma el inicio', () => {
+    expect(rueda(1000, -100, { activo: 0 })).toEqual({ tipo: 'nada' })
+  })
+
+  it('desde la vista siguiente, un giro hacia arriba vuelve; hacia abajo, no es suyo', () => {
+    expect(rueda(3500, -100, { activo: 3 })).toEqual({ tipo: 'volver' })
+    expect(rueda(3500, 100, { activo: 3 })).toEqual({ tipo: 'nada' })
+  })
+
+  it('lejos del tramo no es suyo', () => {
+    expect(rueda(400, 100, { activo: 0 })).toEqual({ tipo: 'nada' })
+    expect(rueda(5000, -100, { activo: 3 })).toEqual({ tipo: 'nada' })
   })
 })

@@ -16,12 +16,13 @@
  * owning the scroll meanwhile (directorDeScroll).
  */
 
-import { avanceEn, escalonado, tramo, vaHaciaElFinal } from './calculos'
+import { avanceEn, entraEnElTramo, escalonado, tramo, vaHaciaElFinal } from './calculos'
 import { copiaQuieta, soloDecorado } from './copias'
 import { suave } from './curvas'
 import { CONSULTA } from './entorno'
 import { SELECTOR_DE_CONTENIDO, SELECTOR_DE_PIEZA, SELECTOR_DE_TARJETA_3D } from './marcas'
 import {
+  atenderLaRueda,
   desplazarHasta,
   duenaDelScroll,
   hayNavegacion,
@@ -95,27 +96,45 @@ function encender(raiz: HTMLElement, escenario: HTMLElement) {
     tarjeta.dataset.plana = String(t > 0)
   }
 
+  /** The scroll room of the scene, and the scroll at which it starts. */
+  const medidas = () => ({
+    recorrido: raiz.offsetHeight - escenario.offsetHeight,
+    inicioEscena: raiz.getBoundingClientRect().top + window.scrollY,
+  })
+
+  /** Plays it by itself to one end (`final`: the grown card), if the scroll is free. */
+  const reproducir = (final: boolean, { recorrido, inicioEscena } = medidas()) =>
+    desplazarHasta('contacto', final ? inicioEscena + recorrido : inicioEscena, {
+      duracion: DURACION,
+      recorrido,
+    })
+
+  /** A wheel turn into the scene plays it to the end it heads to, before the page moves. */
+  const alGirar = (scroll: number, delta: number) => {
+    const actuales = medidas()
+    const { recorrido, inicioEscena } = actuales
+    if (recorrido <= 0) return false
+    if (!entraEnElTramo(scroll, delta, [inicioEscena, inicioEscena + recorrido])) return false
+    return reproducir(delta > 0, actuales)
+  }
+
+  /** The fallback for what has no wheel (the scrollbar, the keys, touch): reads the scroll. */
   const actualizar = () => {
     cancelAnimationFrame(cuadro)
     cuadro = requestAnimationFrame(() => {
-      const recorrido = raiz.offsetHeight - escenario.offsetHeight
+      const actuales = medidas()
+      const { recorrido, inicioEscena } = actuales
       if (recorrido <= 0) return
       const scroll = window.scrollY
       const anterior = ultimoScroll
       ultimoScroll = scroll
-      const tope = raiz.getBoundingClientRect().top
-      const avance = avanceEn(-tope, recorrido)
+      const avance = avanceEn(scroll - inicioEscena, recorrido)
       pintar(avance)
       // Halfway: it plays by itself to the end the scroll was heading to (or the nearest
       // one). Not while a link of the page scrolls past (it only follows along then), nor
       // while a scene (this one included) owns the scroll.
       if (avance <= 0 || avance >= 1 || duenaDelScroll() || hayNavegacion()) return
-      const inicioEscena = scroll + tope
-      const final = vaHaciaElFinal(avance, scroll, anterior)
-      desplazarHasta('contacto', final ? inicioEscena + recorrido : inicioEscena, {
-        duracion: DURACION,
-        recorrido,
-      })
+      reproducir(vaHaciaElFinal(avance, scroll, anterior), actuales)
     })
   }
 
@@ -171,6 +190,7 @@ function encender(raiz: HTMLElement, escenario: HTMLElement) {
 
   medir()
   const dejarDeVigilar = vigilarNavegacion()
+  const dejarDeAtender = atenderLaRueda(alGirar)
   // The web font changes the word widths: measure again once it is in.
   document.fonts?.ready.then(() => {
     if (raiz.dataset.escena !== undefined) medir()
@@ -180,6 +200,7 @@ function encender(raiz: HTMLElement, escenario: HTMLElement) {
 
   return () => {
     dejarDeVigilar()
+    dejarDeAtender()
     soltarElScroll('contacto')
     cancelAnimationFrame(cuadro)
     cancelAnimationFrame(esperaMedida)

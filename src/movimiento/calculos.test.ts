@@ -3,6 +3,7 @@ import {
   acotar,
   avanceEn,
   dentroDelTramo,
+  entraEnElTramo,
   escalonado,
   indiceEn,
   renglones,
@@ -75,6 +76,33 @@ describe('dentroDelTramo', () => {
     expect(dentroDelTramo(1501, 1500)).toBe(true)
     expect(dentroDelTramo(-1.5, 1500)).toBe(false)
     expect(dentroDelTramo(1502, 1500)).toBe(false)
+  })
+})
+
+describe('entraEnElTramo', () => {
+  const tramo = [0, 1000] as const
+
+  it('desde un borde, solo un giro hacia adentro entra', () => {
+    expect(entraEnElTramo(0, 100, tramo)).toBe(true)
+    expect(entraEnElTramo(0, -100, tramo)).toBe(false)
+    expect(entraEnElTramo(1000, -100, tramo)).toBe(true)
+    expect(entraEnElTramo(1000, 100, tramo)).toBe(false)
+  })
+
+  it('a 1px del borde cuenta como estar en el borde', () => {
+    expect(entraEnElTramo(999, 100, tramo)).toBe(false)
+    expect(entraEnElTramo(1, -100, tramo)).toBe(false)
+  })
+
+  it('desde adentro entra hacia los dos lados', () => {
+    expect(entraEnElTramo(500, 10, tramo)).toBe(true)
+    expect(entraEnElTramo(500, -10, tramo)).toBe(true)
+  })
+
+  it('desde afuera entra si llega, y también si lo cruza entero', () => {
+    expect(entraEnElTramo(-50, 100, tramo)).toBe(true)
+    expect(entraEnElTramo(-200, 100, tramo)).toBe(false)
+    expect(entraEnElTramo(-100, 1500, tramo)).toBe(true)
   })
 })
 

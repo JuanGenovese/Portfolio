@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  atenderLaRueda,
   desplazarHasta,
   duenaDelScroll,
   elScrollEsDeOtra,
@@ -103,5 +104,73 @@ describe('desplazarHasta', () => {
     expect(vi.mocked(window.scrollTo).mock.calls).toHaveLength(llamadas)
     expect(alLlegar).not.toHaveBeenCalled()
     expect(duenaDelScroll()).toBeNull()
+  })
+})
+
+describe('atenderLaRueda', () => {
+  const girar = (init: WheelEventInit = {}) => {
+    const rueda = new WheelEvent('wheel', { cancelable: true, deltaY: 100, ...init })
+    window.dispatchEvent(rueda)
+    return rueda
+  }
+
+  it('si la escena toma el giro, la página no se mueve; si no, sí', () => {
+    let toma = true
+    const alGirar = vi.fn(() => toma)
+    const dejar = atenderLaRueda(alGirar)
+    expect(girar().defaultPrevented).toBe(true)
+    expect(alGirar).toHaveBeenLastCalledWith(window.scrollY, 100)
+    toma = false
+    expect(girar().defaultPrevented).toBe(false)
+    dejar()
+  })
+
+  it('pasa las líneas y las páginas a px', () => {
+    const alGirar = vi.fn(() => false)
+    const dejar = atenderLaRueda(alGirar)
+    girar({ deltaY: -3, deltaMode: 1 })
+    expect(alGirar).toHaveBeenLastCalledWith(window.scrollY, -120)
+    girar({ deltaY: 1, deltaMode: 2 })
+    expect(alGirar).toHaveBeenLastCalledWith(window.scrollY, window.innerHeight)
+    dejar()
+  })
+
+  it('no pregunta mientras una escena es dueña, ni por un pellizco o un giro de costado', () => {
+    const alGirar = vi.fn(() => true)
+    const dejar = atenderLaRueda(alGirar)
+    const retencion = tomarElScroll('inicio')!
+    girar()
+    retencion.soltar()
+    girar({ ctrlKey: true })
+    girar({ deltaX: 100, deltaY: 10 })
+    girar({ cancelable: false })
+    expect(alGirar).not.toHaveBeenCalled()
+    dejar()
+  })
+
+  it('una caja con scroll propio se lleva el giro mientras tenga lugar', () => {
+    const alGirar = vi.fn(() => true)
+    const dejar = atenderLaRueda(alGirar)
+    const caja = document.createElement('div')
+    caja.style.overflowY = 'auto'
+    Object.defineProperties(caja, {
+      scrollHeight: { value: 500 },
+      clientHeight: { value: 200 },
+    })
+    document.body.append(caja)
+    caja.dispatchEvent(new WheelEvent('wheel', { cancelable: true, bubbles: true, deltaY: 100 }))
+    expect(alGirar).not.toHaveBeenCalled()
+    caja.scrollTop = 300
+    caja.dispatchEvent(new WheelEvent('wheel', { cancelable: true, bubbles: true, deltaY: 100 }))
+    expect(alGirar).toHaveBeenCalledOnce()
+    caja.remove()
+    dejar()
+  })
+
+  it('al dejar de atender, ya no pregunta', () => {
+    const alGirar = vi.fn(() => true)
+    atenderLaRueda(alGirar)()
+    expect(girar().defaultPrevented).toBe(false)
+    expect(alGirar).not.toHaveBeenCalled()
   })
 })

@@ -17,12 +17,13 @@
  * Everything animates on copies in a layer of their own: the React markup is never touched.
  */
 
-import { avanceEn, renglones, vaHaciaElFinal } from './calculos'
+import { avanceEn, entraEnElTramo, renglones, vaHaciaElFinal } from './calculos'
 import { copiaQuieta } from './copias'
 import { FUERTE, LLEGA } from './curvas'
 import { CONSULTA, coincide, prefiereMenosMovimiento, rellenoSuperior } from './entorno'
 import { ATRIBUTO_DE_TRANSICION, ID, selectorDeTransicion, type PiezaDeTransicion } from './marcas'
 import {
+  atenderLaRueda,
   desplazarHasta,
   duenaDelScroll,
   elScrollEsDeOtra,
@@ -391,9 +392,12 @@ function armarEscena(destino: HTMLElement) {
 /** How long the transition plays once it starts, whichever way, in ms (for the whole way). */
 const DURACION_REPRODUCCION = 1600
 
-/** Plays the transition to its end by scrolling there by itself (if the scroll is free). */
+/**
+ * Plays the transition to its end by scrolling there by itself, if the scroll is free.
+ * Returns whether it plays.
+ */
 function reproducir(hasta: number, alLlegar?: () => void) {
-  desplazarHasta('inicio', hasta, {
+  return desplazarHasta('inicio', hasta, {
     duracion: DURACION_REPRODUCCION,
     recorrido: window.innerHeight * RECORRIDO,
     alLlegar,
@@ -428,6 +432,7 @@ export function montarEscena(contenedor: HTMLElement) {
     escena?.quitar()
     escena = null
     limpiarDisposicion()
+    recorrido = 0
     if (!puedeAnimar()) return
     const pin = contenedor.firstElementChild as HTMLElement | null
     if (!pin) return
@@ -472,6 +477,12 @@ export function montarEscena(contenedor: HTMLElement) {
     }
   }
 
+  /** A wheel turn into the transition plays it to the end it heads to, before the page moves. */
+  const alGirar = (scroll: number, delta: number) =>
+    !!recorrido &&
+    entraEnElTramo(scroll, delta, [0, recorrido]) &&
+    reproducir(delta > 0 ? recorrido : 0)
+
   const alDesplazar = () => {
     cancelAnimationFrame(cuadro)
     cuadro = requestAnimationFrame(actualizar)
@@ -503,11 +514,13 @@ export function montarEscena(contenedor: HTMLElement) {
 
   disponer()
   const dejarDeVigilar = vigilarNavegacion()
+  const dejarDeAtender = atenderLaRueda(alGirar)
   document.addEventListener('click', alHacerClic)
   window.addEventListener('scroll', alDesplazar, { passive: true })
   window.addEventListener('resize', alCambiarTamano)
   return () => {
     dejarDeVigilar()
+    dejarDeAtender()
     document.removeEventListener('click', alHacerClic)
     cancelAnimationFrame(cuadro)
     window.removeEventListener('scroll', alDesplazar)

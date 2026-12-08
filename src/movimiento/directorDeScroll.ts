@@ -12,6 +12,11 @@
  * asks here before it plays (`tomarElScroll`, `desplazarHasta`) and, on each scroll, whether
  * that scroll is someone else's (`elScrollEsDeOtra`) or a link scrolling past
  * (`hayNavegacion`): then it only follows along.
+ *
+ * The wheel is read before the page moves (`atenderLaRueda`): a turn that is a scene's to
+ * play never scrolls the page by itself, so no frame shows the page past where the scene
+ * takes it. The scroll event stays as the fallback for what has no wheel (the scrollbar, the
+ * keys, touch).
  */
 
 import { suave } from './curvas'
@@ -189,5 +194,65 @@ export function vigilarNavegacion() {
   }
   return () => {
     if (--vigias === 0) dejarDeVigilar?.()
+  }
+}
+
+/**
+ * A scene's answer to a wheel turn of `delta` px (negative: up) from `scroll`, before the page
+ * moves: true if the turn is its to play and it started playing.
+ */
+export type AlGirarLaRueda = (scroll: number, delta: number) => boolean
+
+const atentas = new Set<AlGirarLaRueda>()
+
+/** Px a wheel turn asks to scroll (negative: up), whatever unit it comes in. */
+export function pixelesDeRueda(evento: WheelEvent) {
+  if (evento.deltaMode === 1) return evento.deltaY * 40
+  if (evento.deltaMode === 2) return evento.deltaY * window.innerHeight
+  return evento.deltaY
+}
+
+/** A box inside the page with its own scroll takes the turn first, while it has room that way. */
+function seDesplazaPorDentro(objetivo: EventTarget | null, delta: number) {
+  let nodo = objetivo instanceof Element ? objetivo : null
+  while (nodo && nodo !== document.body && nodo !== document.documentElement) {
+    const { overflowY } = getComputedStyle(nodo)
+    if (overflowY === 'auto' || overflowY === 'scroll') {
+      const queda =
+        delta > 0 ? nodo.scrollHeight - nodo.clientHeight - nodo.scrollTop : nodo.scrollTop
+      if (queda > 1) return true
+    }
+    nodo = nodo.parentElement
+  }
+  return false
+}
+
+const alGirarLaRueda = (evento: WheelEvent) => {
+  // A scene playing holds the wheel back already (tomarElScroll). A link scrolling past is
+  // only followed along. A pinch (ctrl) zooms, and a turn the browser does not let cancel can
+  // only be followed (the scroll event does).
+  if (duena || navegando || evento.ctrlKey || !evento.cancelable) return
+  if (Math.abs(evento.deltaX) > Math.abs(evento.deltaY)) return
+  const delta = pixelesDeRueda(evento)
+  if (!delta || seDesplazaPorDentro(evento.target, delta)) return
+  for (const alGirar of atentas) {
+    if (alGirar(window.scrollY, delta)) {
+      evento.preventDefault()
+      return
+    }
+  }
+}
+
+/**
+ * A scene hears every wheel turn before the page moves (`alGirar`). Shared: one listener for
+ * all the scenes; returns a function to stop hearing (the last one removes it).
+ */
+export function atenderLaRueda(alGirar: AlGirarLaRueda) {
+  // Not passive: it must be able to keep the page from scrolling.
+  if (atentas.size === 0) window.addEventListener('wheel', alGirarLaRueda, { passive: false })
+  atentas.add(alGirar)
+  return () => {
+    atentas.delete(alGirar)
+    if (atentas.size === 0) window.removeEventListener('wheel', alGirarLaRueda)
   }
 }

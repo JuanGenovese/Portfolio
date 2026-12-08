@@ -12,11 +12,12 @@
  * nothing is pinned and the tabs work by click.
  */
 
-import { dentroDelTramo, indiceEn } from './calculos'
+import { dentroDelTramo, entraEnElTramo, indiceEn } from './calculos'
 import { copiaQuieta, soloDecorado } from './copias'
 import { SE_VA } from './curvas'
 import { CONSULTA, coincide, prefiereMenosMovimiento, rellenoSuperior } from './entorno'
 import {
+  atenderLaRueda,
   duenaDelScroll,
   elScrollEsDeOtra,
   hayNavegacion,
@@ -98,6 +99,41 @@ export function leerGesto({
   // Up past the first project: the hero takes over.
   if (proximo < 0 || proximo > ultimo) return { tipo: 'nada' }
   return { tipo: 'cambiar', indice: proximo }
+}
+
+/**
+ * Reads a wheel turn of `delta` px from `scroll` over the pinned tabs, before the page moves
+ * (same places as `leerGesto`). Pinned, it asks for the project next to `activo`, or past the
+ * last one for the way out; from the next view, a turn up into the way asks for the way back.
+ * 'nada': not theirs (above the first project the hero takes it), the page scrolls as usual.
+ */
+export function leerRueda({
+  scroll,
+  delta,
+  inicio,
+  paso,
+  ultimo,
+  activo,
+  llegada,
+}: {
+  scroll: number
+  delta: number
+  inicio: number
+  paso: number
+  ultimo: number
+  activo: number
+  llegada: number | null
+}): Gesto {
+  const largo = ultimo * paso
+  if (dentroDelTramo(scroll - inicio, largo)) {
+    const proximo = activo + (delta > 0 ? 1 : -1)
+    if (proximo >= 0 && proximo <= ultimo) return { tipo: 'cambiar', indice: proximo }
+    return proximo > ultimo && llegada !== null ? { tipo: 'salir' } : { tipo: 'nada' }
+  }
+  if (llegada !== null && entraEnElTramo(scroll, delta, [Math.round(inicio + largo), llegada])) {
+    return { tipo: delta > 0 ? 'salir' : 'volver' }
+  }
+  return { tipo: 'nada' }
 }
 
 /**
@@ -236,6 +272,32 @@ export function montarPestanasConScroll(
     })
   }
 
+  /** Plays what a gesture asks for. */
+  const atender = (gesto: Gesto) => {
+    if (gesto.tipo === 'salir') salir()
+    else if (gesto.tipo === 'volver') volver()
+    else if (gesto.tipo === 'mostrar') mostrar(gesto.indice)
+    else if (gesto.tipo === 'cambiar') cambiar(gesto.indice)
+  }
+
+  /** A wheel turn, before the page moves: true if it played something (the page stays put). */
+  const alGirar = (scroll: number, delta: number) => {
+    if (!paso || bloqueo) return false
+    atender(
+      leerRueda({
+        scroll,
+        delta,
+        inicio: inicio(),
+        paso,
+        ultimo,
+        activo: activo(),
+        llegada: llegada(),
+      }),
+    )
+    return bloqueo !== null
+  }
+
+  /** The fallback for what has no wheel (the scrollbar, the keys, touch): reads the scroll. */
   const actualizar = () => {
     const scroll = window.scrollY
     const anterior = ultimoScroll
@@ -252,20 +314,18 @@ export function montarPestanasConScroll(
     }
     // Another scene (the hero's transition) owns the scroll: its scroll is not a gesture.
     if (elScrollEsDeOtra('proyectos')) return
-    const gesto = leerGesto({
-      scroll,
-      anterior,
-      inicio: inicio(),
-      paso,
-      ultimo,
-      activo: activo(),
-      llegada: llegada(),
-      navegando: hayNavegacion(),
-    })
-    if (gesto.tipo === 'salir') salir()
-    else if (gesto.tipo === 'volver') volver()
-    else if (gesto.tipo === 'mostrar') mostrar(gesto.indice)
-    else if (gesto.tipo === 'cambiar') cambiar(gesto.indice)
+    atender(
+      leerGesto({
+        scroll,
+        anterior,
+        inicio: inicio(),
+        paso,
+        ultimo,
+        activo: activo(),
+        llegada: llegada(),
+        navegando: hayNavegacion(),
+      }),
+    )
   }
 
   const disponer = () => {
@@ -293,6 +353,7 @@ export function montarPestanasConScroll(
   // Next frame: the hero's layout (which places this wrapper) is set by then.
   cuadro = requestAnimationFrame(disponer)
   const dejarDeVigilar = vigilarNavegacion()
+  const dejarDeAtender = atenderLaRueda(alGirar)
   window.addEventListener('scroll', alDesplazar, { passive: true })
   window.addEventListener('resize', alCambiarTamano)
 
@@ -311,6 +372,7 @@ export function montarPestanasConScroll(
     },
     desmontar() {
       dejarDeVigilar()
+      dejarDeAtender()
       cancelAnimationFrame(cuadro)
       window.removeEventListener('scroll', alDesplazar)
       window.removeEventListener('resize', alCambiarTamano)

@@ -37,6 +37,20 @@ export const dentroDelTramo = (desplazado: number, largo: number) =>
   desplazado >= -1 && desplazado <= largo + 1
 
 /**
+ * Whether a wheel turn of `delta` px from `scroll` reaches into the stretch between `desde`
+ * and `hasta`. Resting on an edge (within 1px) is not being in it: from there only a turn
+ * towards the inside does.
+ */
+export function entraEnElTramo(
+  scroll: number,
+  delta: number,
+  [desde, hasta]: readonly [number, number],
+) {
+  const destino = scroll + delta
+  return Math.min(scroll, destino) < hasta - 1 && Math.max(scroll, destino) > desde + 1
+}
+
+/**
  * When the `indice`-th of `total` pieces sets off, spread evenly over [`primera`, `ultima`]:
  * the first piece at `primera`, the last one at `ultima`.
  */
