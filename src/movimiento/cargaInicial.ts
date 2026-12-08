@@ -91,11 +91,11 @@ function estirar(capa: HTMLElement, icono: HTMLElement, alto: number) {
   Object.assign(goma.style, { position: 'absolute', inset: '0' })
   const capaBarra = 'linear-gradient(90deg, var(--azul), var(--azul-2))'
   const colores = document.createElement('div')
-  // Navbar colors underneath, the bar's colors on top, fading in.
+  // The file's colors underneath, the bar's colors on top, fading in.
   Object.assign(colores.style, {
     position: 'absolute',
     inset: '0',
-    background: 'linear-gradient(160deg, #1d2742, #131a2c)',
+    background: 'var(--cara-archivo)',
   })
   const colorBarra = document.createElement('div')
   Object.assign(colorBarra.style, {
@@ -123,7 +123,10 @@ function estirar(capa: HTMLElement, icono: HTMLElement, alto: number) {
       })
       goma.style.clipPath = `polygon(${puntos.join(', ')})`
       colorBarra.style.opacity = suave(t).toFixed(3)
-      brillo.style.filter = `drop-shadow(0 0 ${(18 - 4 * t).toFixed(1)}px rgba(${Math.round(127 - 51 * t)}, ${Math.round(212 - 101 * t)}, ${Math.round(255 - 31 * t)}, ${(0.7 - 0.25 * t).toFixed(2)}))`
+      // The glow cools from the file's cyan to the bar's blue, and fades a little.
+      const tono = `color-mix(in srgb, var(--azul-2) ${(t * 100).toFixed(1)}%, var(--cian))`
+      const alfa = ((0.7 - 0.25 * t) * 100).toFixed(1)
+      brillo.style.filter = `drop-shadow(0 0 ${(18 - 4 * t).toFixed(1)}px color-mix(in srgb, ${tono} ${alfa}%, transparent))`
       if (t < 1) {
         requestAnimationFrame(cuadro)
         return

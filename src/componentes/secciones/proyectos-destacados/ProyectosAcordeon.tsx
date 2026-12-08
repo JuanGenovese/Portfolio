@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react'
 import { PROYECTOS_DESTACADOS, type ClaveDeProyecto } from '@/contenido/proyectos'
+import { FlechaAbajo } from '@/componentes/ui/FlechaAbajo'
 import estilos from './ProyectosAcordeon.module.css'
 
 /**
@@ -38,20 +39,7 @@ export function ProyectosAcordeon({
                 <span className={estilos.nombre}>{proyecto.titulo}</span>
                 <span className={estilos.resumen}>{proyecto.resumenCorto}</span>
               </span>
-              <svg
-                aria-hidden="true"
-                className={estilos.flecha}
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M6 9l6 6 6-6" />
-              </svg>
+              <FlechaAbajo className={estilos.flecha} />
             </button>
 
             {estaAbierto && (

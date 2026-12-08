@@ -1,10 +1,40 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { NAVEGACION, NAVEGACION_MOVIL, NOMBRE_DEL_CV, URL_DEL_CV } from '@/contenido/sitio'
+import { CONSULTA } from '@/movimiento/entorno'
 import { marcaDeTransicion } from '@/movimiento/marcas'
 import estilos from './Encabezado.module.css'
 import { SelectorDeTema, SelectorDeTemaMovil } from './SelectorDeTema'
+
+/**
+ * Publishes how tall the header is while it stays on top (0 on a phone, where it scrolls
+ * away) as `--alto-encabezado`, so sticky bars elsewhere sit right under it.
+ */
+function usePublicarAlto(encabezado: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const nodo = encabezado.current
+    if (!nodo) return
+    const raiz = document.documentElement
+    const medir = () => {
+      const fijo = getComputedStyle(nodo).position === 'sticky'
+      raiz.style.setProperty(
+        '--alto-encabezado',
+        `${fijo ? nodo.getBoundingClientRect().height : 0}px`,
+      )
+    }
+    medir()
+    // Its own changes too (the font coming in); without ResizeObserver, the window's.
+    const observador = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(medir)
+    observador?.observe(nodo)
+    window.addEventListener('resize', medir)
+    return () => {
+      observador?.disconnect()
+      window.removeEventListener('resize', medir)
+      raiz.style.removeProperty('--alto-encabezado')
+    }
+  }, [encabezado])
+}
 
 /**
  * Fixed header. On a phone the bar keeps the brand, a CV shortcut and the hamburger; the
@@ -16,6 +46,8 @@ export function Encabezado() {
   const [abierto, setAbierto] = useState(false)
   const boton = useRef<HTMLButtonElement>(null)
   const barra = useRef<HTMLDivElement>(null)
+  const encabezado = useRef<HTMLElement>(null)
+  usePublicarAlto(encabezado)
 
   useEffect(() => {
     if (!abierto) return
@@ -28,7 +60,7 @@ export function Encabezado() {
     const afuera = (evento: PointerEvent) => {
       if (!barra.current?.contains(evento.target as Node)) setAbierto(false)
     }
-    const escritorio = window.matchMedia?.('(min-width: 768px)')
+    const escritorio = window.matchMedia?.(CONSULTA.escritorio)
     const alCrecer = () => escritorio?.matches && setAbierto(false)
     const desborde = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -50,7 +82,7 @@ export function Encabezado() {
   const cerrar = () => setAbierto(false)
 
   return (
-    <header className={estilos.encabezado}>
+    <header ref={encabezado} className={estilos.encabezado}>
       <div ref={barra} className={`contenedor ${estilos.barra}`}>
         <a href="#inicio" className={estilos.marca} onClick={cerrar}>
           <span aria-hidden="true" className={`esquina ${estilos.logo}`} />

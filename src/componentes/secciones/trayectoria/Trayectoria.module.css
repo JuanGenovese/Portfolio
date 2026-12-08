@@ -9,8 +9,11 @@
   padding-top: var(--seccion);
 }
 
+/* Raised by the header's height (and its own px): it leaves the top of the screen exactly as
+   the bar goes under the header and sticks. */
 .marca {
   height: 1px;
+  transform: translateY(calc(-1 * var(--alto-encabezado, 0px) - 1px));
 }
 
 /* Sticks under the header only within .tramo; a soft line shows once it is stuck. */
@@ -206,7 +209,7 @@
   box-shadow: 0 0 0 1px var(--azul-2);
 }
 
-.cabeceraPuesto {
+.cabecera {
   width: 100%;
   min-height: 56px;
   padding: 14px 12px;
@@ -221,7 +224,7 @@
   gap: 16px;
 }
 
-.cabeceraPuesto:hover {
+.cabecera:hover {
   background: var(--superficie-2);
 }
 
@@ -251,10 +254,11 @@
 
 .flecha {
   flex: 0 0 auto;
+  color: var(--texto-2);
   transition: transform 0.3s ease;
 }
 
-.cabeceraPuesto[aria-expanded='true'] .flecha {
+.cabecera[aria-expanded='true'] .flecha {
   transform: rotate(180deg);
 }
 
@@ -470,12 +474,12 @@
     border-top: 1px solid var(--borde);
   }
 
-  .cabeceraPuesto {
+  .cabecera {
     min-height: 60px;
     padding: 10px 0;
   }
 
-  .cabeceraPuesto:hover {
+  .cabecera:hover {
     background: none;
   }
 
@@ -512,7 +516,7 @@
     border-bottom: 1px solid var(--borde);
   }
 
-  .formacionMovil .cabeceraPuesto {
+  .formacionMovil .cabecera {
     min-height: 52px;
     padding: 8px 0;
   }

@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { NOMBRE_DEL_CV, URL_DEL_CV } from '@/contenido/sitio'
 import { ancla, ID, marcaDeTransicion } from '@/movimiento/marcas'
+import { FlechaAbajo } from '@/componentes/ui/FlechaAbajo'
 import { BotonVerProyecto } from './BotonVerProyecto'
 import estilos from './Inicio.module.css'
 import { ProcesoCard } from './ProcesoCard'
@@ -92,19 +93,7 @@ export function Inicio() {
         aria-label="Bajar al proyecto destacado"
         className={`solo-movil empujar ${estilos.seguir}`}
       >
-        <svg
-          aria-hidden="true"
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M6 9l6 6 6-6" />
-        </svg>
+        <FlechaAbajo tamano={22} />
       </a>
     </ZonaConBrillo>
   )

@@ -1,10 +1,14 @@
 /**
- * What the motion scripts ask the browser. The breakpoints mirror the CSS ones: change them
+ * What the scripts ask the browser. The breakpoints mirror the CSS ones: change them
  * together.
  */
 export const CONSULTA = {
   /** Desktop layout (the CSS switches at 768px). */
   escritorio: '(min-width: 768px)',
+  /** Phone layout: below the desktop one. */
+  movil: '(max-width: 767px)',
+  /** A mouse (or a trackpad): something that hovers and points precisely. */
+  conMouse: '(hover: hover) and (pointer: fine)',
   /** Room for the featured project to fit one screen (ProyectosDestacados.module.css). */
   pantallaAmplia: '(min-width: 1024px) and (min-height: 700px)',
   menosMovimiento: '(prefers-reduced-motion: reduce)',

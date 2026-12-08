@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   coincide,
   EXPERIENCIA,
@@ -9,35 +9,50 @@ import {
   TECNOLOGIAS,
   type Tecnologia,
 } from '@/contenido/trayectoria'
-import { ID } from '@/movimiento/marcas'
+import { FlechaAbajo } from '@/componentes/ui/FlechaAbajo'
 import { Revelar } from '@/componentes/ui/Revelar'
+import { coincide as coincideLaConsulta, CONSULTA } from '@/movimiento/entorno'
+import { ID } from '@/movimiento/marcas'
 import estilos from './Trayectoria.module.css'
 
-/**
- * How tall the header is while it stays on top (0 on a phone, where it scrolls away),
- * written to `--alto-encabezado` so sticky bars sit right under it.
- */
-function useAltoDelEncabezado() {
-  const [alto, setAlto] = useState(0)
-  useEffect(() => {
-    const encabezado = document.querySelector('header')
-    if (!encabezado) return
-    const medir = () => {
-      const fijo = getComputedStyle(encabezado).position === 'sticky'
-      const valor = fijo ? encabezado.getBoundingClientRect().height : 0
-      document.documentElement.style.setProperty('--alto-encabezado', `${valor}px`)
-      setAlto(valor)
-    }
-    medir()
-    const observador = new ResizeObserver(medir)
-    observador.observe(encabezado)
-    window.addEventListener('resize', medir)
-    return () => {
-      observador.disconnect()
-      window.removeEventListener('resize', medir)
-    }
-  }, [])
-  return alto
+/** A row that opens and closes smoothly: a button on top, `children` folded under it. */
+function Desplegable({
+  id,
+  abierto,
+  alAlternar,
+  cabecera,
+  children,
+}: {
+  id: string
+  abierto: boolean
+  alAlternar: () => void
+  /** What the button shows, left of the chevron. */
+  cabecera: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={abierto}
+        aria-controls={id}
+        className={estilos.cabecera}
+        onClick={alAlternar}
+      >
+        {cabecera}
+        <FlechaAbajo grosor={2} className={estilos.flecha} />
+      </button>
+      <div
+        id={id}
+        aria-hidden={!abierto}
+        inert={!abierto}
+        className={estilos.desplegable}
+        data-abierto={abierto}
+      >
+        <div className={estilos.recorte}>{children}</div>
+      </div>
+    </>
+  )
 }
 
 /**
@@ -51,27 +66,24 @@ export function Trayectoria() {
   const [conFormacion, setConFormacion] = useState(false)
   const [pegada, setPegada] = useState(false)
   const marca = useRef<HTMLDivElement>(null)
-  const alto = useAltoDelEncabezado()
   const opacidad = (etiquetas: readonly Tecnologia[]) => (coincide(etiquetas, elegida) ? 1 : 0.25)
 
   // On a phone every role starts closed, to keep the screen light (DESIGN.md §9).
   useEffect(() => {
-    if (window.matchMedia?.('(max-width: 767px)').matches) queueMicrotask(() => setAbiertos({}))
+    if (coincideLaConsulta(CONSULTA.movil)) queueMicrotask(() => setAbiertos({}))
   }, [])
 
-  // A 1px mark right above the bar: once it goes under the header, the bar is stuck.
+  // A 1px mark right above the bar, raised by the header's height (CSS): once it leaves the
+  // top of the screen, the bar has gone under the header and is stuck.
   useEffect(() => {
     const nodo = marca.current
     if (!nodo || !('IntersectionObserver' in window)) return
-    const observador = new IntersectionObserver(
-      ([entrada]) => {
-        if (entrada) setPegada(!entrada.isIntersecting && entrada.boundingClientRect.top < alto + 1)
-      },
-      { rootMargin: `-${alto + 1}px 0px 0px 0px` },
-    )
+    const observador = new IntersectionObserver(([entrada]) => {
+      if (entrada) setPegada(!entrada.isIntersecting && entrada.boundingClientRect.top < 0)
+    })
     observador.observe(nodo)
     return () => observador.disconnect()
-  }, [alto])
+  }, [])
 
   return (
     // On a phone personal projects and experience share one screen, without the filter.
@@ -169,7 +181,6 @@ export function Trayectoria() {
           <ol className={estilos.puestos}>
             {EXPERIENCIA.map((puesto) => {
               const abierto = !!abiertos[puesto.clave]
-              const idDetalle = `detalle-${puesto.clave}`
               return (
                 <li
                   key={puesto.clave}
@@ -181,65 +192,41 @@ export function Trayectoria() {
                     className={`${estilos.nodo} ${puesto.actual ? `latir ${estilos.nodoActual}` : ''}`}
                     data-orden={puesto.clave}
                   />
-                  <button
-                    type="button"
-                    aria-expanded={abierto}
-                    aria-controls={idDetalle}
-                    className={estilos.cabeceraPuesto}
-                    onClick={() =>
+                  <Desplegable
+                    id={`detalle-${puesto.clave}`}
+                    abierto={abierto}
+                    alAlternar={() =>
                       setAbiertos((actuales) => ({ ...actuales, [puesto.clave]: !abierto }))
                     }
-                  >
-                    <span className={estilos.columna}>
-                      <span className={estilos.periodo}>
-                        {puesto.actual && (
-                          <span
-                            aria-hidden="true"
-                            className={`solo-movil latir ${estilos.puntoActual}`}
-                          />
-                        )}
-                        {puesto.periodo}
-                        {puesto.actual && <span className={estilos.actual}>Actual</span>}
+                    cabecera={
+                      <span className={estilos.columna}>
+                        <span className={estilos.periodo}>
+                          {puesto.actual && (
+                            <span
+                              aria-hidden="true"
+                              className={`solo-movil latir ${estilos.puntoActual}`}
+                            />
+                          )}
+                          {puesto.periodo}
+                          {puesto.actual && <span className={estilos.actual}>Actual</span>}
+                        </span>
+                        <span className={estilos.lugar}>{puesto.lugar}</span>
                       </span>
-                      <span className={estilos.lugar}>{puesto.lugar}</span>
-                    </span>
-                    <svg
-                      aria-hidden="true"
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="var(--texto-2)"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className={estilos.flecha}
-                    >
-                      <path d="M6 9l6 6 6-6" />
-                    </svg>
-                  </button>
-                  <div
-                    id={idDetalle}
-                    aria-hidden={!abierto}
-                    inert={!abierto}
-                    className={estilos.desplegable}
-                    data-abierto={abierto}
+                    }
                   >
-                    <div className={estilos.recorte}>
-                      <div className={estilos.detalle}>
-                        <p className={estilos.rol}>{puesto.rol}</p>
-                        {puesto.descripcion && (
-                          <p className={estilos.descripcionPuesto}>{puesto.descripcion}</p>
-                        )}
-                        <ul className={estilos.logros}>
-                          {puesto.logros.map((logro) => (
-                            <li key={logro}>{logro}</li>
-                          ))}
-                        </ul>
-                        <p className={estilos.stackPuesto}>{puesto.stack}</p>
-                      </div>
+                    <div className={estilos.detalle}>
+                      <p className={estilos.rol}>{puesto.rol}</p>
+                      {puesto.descripcion && (
+                        <p className={estilos.descripcionPuesto}>{puesto.descripcion}</p>
+                      )}
+                      <ul className={estilos.logros}>
+                        {puesto.logros.map((logro) => (
+                          <li key={logro}>{logro}</li>
+                        ))}
+                      </ul>
+                      <p className={estilos.stackPuesto}>{puesto.stack}</p>
                     </div>
-                  </div>
+                  </Desplegable>
                 </li>
               )
             })}
@@ -254,46 +241,20 @@ export function Trayectoria() {
 
           {/* Phone: education folds too, as the last row of the list. */}
           <div className={`solo-movil ${estilos.formacionMovil}`}>
-            <button
-              type="button"
-              aria-expanded={conFormacion}
-              aria-controls="formacion-movil"
-              className={estilos.cabeceraPuesto}
-              onClick={() => setConFormacion((actual) => !actual)}
-            >
-              <span className={estilos.tituloFormacion}>Formación</span>
-              <svg
-                aria-hidden="true"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="var(--texto-2)"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className={estilos.flecha}
-              >
-                <path d="M6 9l6 6 6-6" />
-              </svg>
-            </button>
-            <div
+            <Desplegable
               id="formacion-movil"
-              aria-hidden={!conFormacion}
-              inert={!conFormacion}
-              className={estilos.desplegable}
-              data-abierto={conFormacion}
+              abierto={conFormacion}
+              alAlternar={() => setConFormacion((actual) => !actual)}
+              cabecera={<span className={estilos.tituloFormacion}>Formación</span>}
             >
-              <div className={estilos.recorte}>
-                <ul className={estilos.listaFormacion}>
-                  {FORMACION.map(({ titulo, lugar }) => (
-                    <li key={titulo}>
-                      <strong>{titulo}</strong>, {lugar}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+              <ul className={estilos.listaFormacion}>
+                {FORMACION.map(({ titulo, lugar }) => (
+                  <li key={titulo}>
+                    <strong>{titulo}</strong>, {lugar}
+                  </li>
+                ))}
+              </ul>
+            </Desplegable>
           </div>
         </div>
       </Revelar>

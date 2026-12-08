@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { CONSULTA } from '@/movimiento/entorno'
 import estilos from './Tarjeta3D.module.css'
 
 /** How thick the card is, in px. One slice per px: from the side they read as a solid edge. */
@@ -42,8 +43,8 @@ export function Tarjeta3D({
   useEffect(() => {
     const nodo = envoltura.current
     if (!nodo) return
-    const conMouse = window.matchMedia?.('(hover: hover) and (pointer: fine)')
-    const sinMovimiento = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    const conMouse = window.matchMedia?.(CONSULTA.conMouse)
+    const sinMovimiento = window.matchMedia?.(CONSULTA.menosMovimiento)
     let cuadro = 0
 
     const poner = (x: number, y: number, activa: boolean) => {
