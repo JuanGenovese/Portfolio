@@ -55,15 +55,15 @@ describe('Proyecto destacado', () => {
     const usuario = userEvent.setup()
     render(<ProyectosDestacados />)
     await usuario.click(screen.getByRole('tab', { name: 'MBTA' }))
-    await usuario.click(within(panel()).getByRole('button', { name: 'Lucía Fernández' }))
+    await usuario.click(within(panel()).getByRole('button', { name: 'Carla Fernández' }))
     expect(
-      within(panel()).getByRole('button', { name: 'Lucía Fernández (vinculada)' }),
+      within(panel()).getByRole('button', { name: 'Carla Fernández (vinculada)' }),
     ).toBeDisabled()
     expect(within(panel()).getByRole('button', { name: 'Martín Gómez' })).toBeDisabled()
     expect(within(panel()).getByText(/\$ 50\.000/)).toBeInTheDocument()
 
     await usuario.click(
-      within(panel()).getByRole('button', { name: 'Dar de baja Lucía Fernández' }),
+      within(panel()).getByRole('button', { name: 'Dar de baja Carla Fernández' }),
     )
     expect(within(panel()).getByText(/TA-0031 también pasa a baja/)).toBeVisible()
     expect(within(panel()).getByRole('button', { name: 'Dar de alta TA-0031' })).toBeDisabled()
@@ -73,7 +73,7 @@ describe('Proyecto destacado', () => {
 
     // Back in alta, the account still waits for its own alta.
     await usuario.click(
-      within(panel()).getByRole('button', { name: 'Dar de alta Lucía Fernández' }),
+      within(panel()).getByRole('button', { name: 'Dar de alta Carla Fernández' }),
     )
     expect(within(panel()).getByText(/hay que darla de alta a mano/)).toBeVisible()
     await usuario.click(within(panel()).getByRole('button', { name: 'Dar de alta TA-0031' }))

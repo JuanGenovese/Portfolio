@@ -27,7 +27,7 @@ export function DemoMbta() {
 
   return (
     <PanelDeDemo titulo="Altas, bajas y vínculos" base={440}>
-      <ul className={estilos.lista}>
+      <ul className={estilos.lista} data-junta="true">
         {CLAVES.map((clave) => {
           const alta = estado.activos[clave]
           const vinculada = clave === 'TA' ? estado.vinculo !== null : estado.vinculo === clave
@@ -64,10 +64,11 @@ export function DemoMbta() {
         })}
       </ul>
 
-      <p className={estilos.texto} style={{ marginTop: 4 }}>
-        Vincular la cuenta TA-0031 con:
-      </p>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+      {/* The label and its choices on one line: the card fits the pinned section, no scroll. */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+        <p className={estilos.texto} style={{ marginRight: 4 }}>
+          Vincular la cuenta TA-0031 con:
+        </p>
         {BENEFICIARIOS.map((beneficiario) => {
           const elegido = estado.vinculo === beneficiario
           return (
@@ -75,7 +76,6 @@ export function DemoMbta() {
               key={beneficiario}
               type="button"
               className={estilos.boton}
-              style={{ minHeight: 44, padding: '10px 14px', fontSize: 14 }}
               aria-pressed={elegido}
               disabled={!puedeVincular(estado, beneficiario)}
               onClick={() => setEstado((actual) => vincular(actual, beneficiario))}
@@ -97,15 +97,20 @@ export function DemoMbta() {
       >
         {deposito(estado)}
       </p>
-      <Registro>{registroMbta(estado)}</Registro>
-      <button
-        type="button"
-        className={estilos.boton}
-        style={{ alignSelf: 'flex-start', padding: '8px 14px' }}
-        onClick={() => setEstado(MBTA_INICIAL)}
-      >
-        Reiniciar demo
-      </button>
+      {/* What just happened, and the way back to the start beside it. */}
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 16 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <Registro>{registroMbta(estado)}</Registro>
+        </div>
+        <button
+          type="button"
+          className={estilos.boton}
+          style={{ flex: 'none', padding: '8px 14px' }}
+          onClick={() => setEstado(MBTA_INICIAL)}
+        >
+          Reiniciar demo
+        </button>
+      </div>
     </PanelDeDemo>
   )
 }

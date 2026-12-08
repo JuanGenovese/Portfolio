@@ -30,7 +30,7 @@ export const ENTIDADES_MBTA: Record<
   { id: string; tipo: string; sueldo: number; femenino: boolean }
 > = {
   B1: {
-    id: 'Lucía Fernández',
+    id: 'Carla Fernández',
     tipo: 'Monotributista · Escala B',
     sueldo: 500_000,
     femenino: true,

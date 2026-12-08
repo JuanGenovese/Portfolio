@@ -34,13 +34,13 @@ describe('Expediente digital', () => {
 describe('MBTA', () => {
   it('el vínculo es único y para siempre', () => {
     const vinculado = vincular(MBTA_INICIAL, 'B1')
-    expect(vinculado.registro).toMatch(/TA-0031 vinculada con Lucía Fernández/)
+    expect(vinculado.registro).toMatch(/TA-0031 vinculada con Carla Fernández/)
     expect(puedeVincular(vinculado, 'B2')).toBe(false)
     expect(vincular(vinculado, 'B2')).toBe(vinculado)
     expect(deposito(vinculado)).toBe(
-      'Depósito mensual en TA-0031: $ 50.000 (10% del sueldo de Lucía Fernández)',
+      'Depósito mensual en TA-0031: $ 50.000 (10% del sueldo de Carla Fernández)',
     )
-    expect(alternarAlta(vinculado, 'B1').registro).toMatch(/^Lucía Fernández dada de baja\./)
+    expect(alternarAlta(vinculado, 'B1').registro).toMatch(/^Carla Fernández dada de baja\./)
   })
 
   it('la baja del beneficiario da de baja la cuenta, que no vuelve hasta su alta', () => {
@@ -76,7 +76,7 @@ describe('MBTA', () => {
   it('la baja de la cuenta sola deja el vínculo inactivo y la cuenta reservada', () => {
     const baja = alternarAlta(vincular(MBTA_INICIAL, 'B1'), 'TA')
     expect(baja.registro).toBe(
-      'TA-0031 dada de baja. El vínculo con Lucía Fernández queda inactivo, pero la cuenta sigue reservada.',
+      'TA-0031 dada de baja. El vínculo con Carla Fernández queda inactivo, pero la cuenta sigue reservada.',
     )
     expect(baja.activos.B1).toBe(true)
     expect(detalleMbta(baja, 'TA')).toBe('Cuenta de Tarjeta Activa · vínculo inactivo')
