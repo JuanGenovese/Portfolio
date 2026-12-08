@@ -23,7 +23,8 @@
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #3a4766 transparent;
-  padding: 24px;
+  /* Tighter top and bottom, so every demo fits the pinned section at 871px without scrolling. */
+  padding: 20px 24px;
   display: flex;
   flex-direction: column;
   gap: 14px;
