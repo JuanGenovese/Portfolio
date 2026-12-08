@@ -216,7 +216,7 @@ function pantallaSiguiente(destino: HTMLElement, ancho: number, alto: number, ar
     transformOrigin: '0 0',
     background: getComputedStyle(destino).backgroundColor,
   })
-  // Where the jump will leave the section: under the page's scroll padding (88px on desktop).
+  // Where the jump will leave the section: under the page's scroll padding (the header).
   const margen = rellenoSuperior() + (parseFloat(getComputedStyle(destino).scrollMarginTop) || 0)
   const seccion = copiaQuieta(destino)
   Object.assign(seccion.style, {

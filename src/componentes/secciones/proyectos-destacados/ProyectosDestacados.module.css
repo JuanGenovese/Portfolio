@@ -221,13 +221,13 @@
 
 /*
  * Desktop with room for it: the whole section fits one screen below the header. Its height
- * is the screen minus the 88px the page leaves for the header when a link jumps here
+ * is the screen minus the header, the room the page leaves above a section a link jumps to
  * (`scroll-padding-top` in globals.css). The panel takes what is left, and a demo taller
  * than that scrolls inside its card instead of running off the screen.
  */
 @media (min-width: 1024px) and (min-height: 700px) {
   .contenido {
-    height: calc(100svh - 88px);
+    height: calc(100svh - var(--alto-encabezado, 88px));
     padding-top: 40px;
     padding-bottom: 40px;
     gap: 28px;

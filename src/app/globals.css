@@ -110,8 +110,11 @@
 
 html {
   scroll-behavior: smooth;
-  /* The fixed header must not cover the section a link jumps to. */
-  scroll-padding-top: 88px;
+  /*
+   * The fixed header must not cover the section a link jumps to, and nothing of the view
+   * before may show between them: exactly its height (Encabezado publishes it).
+   */
+  scroll-padding-top: var(--alto-encabezado, 88px);
 }
 
 body {
