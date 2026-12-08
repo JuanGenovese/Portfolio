@@ -16,47 +16,6 @@
   mask-image: radial-gradient(ellipse 75% 70% at 72% 35%, #000 25%, transparent 75%);
 }
 
-.manchaAzul,
-.manchaCian {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.manchaAzul {
-  width: 640px;
-  height: 640px;
-  right: -140px;
-  top: -200px;
-  background: radial-gradient(
-    circle at 35% 35%,
-    rgba(76, 111, 224, 0.38),
-    rgba(42, 74, 156, 0.12) 45%,
-    transparent 70%
-  );
-  filter: blur(30px);
-}
-
-.manchaCian {
-  width: 420px;
-  height: 420px;
-  left: -160px;
-  bottom: -220px;
-  background: radial-gradient(circle, rgba(72, 186, 249, 0.22), transparent 65%);
-  filter: blur(24px);
-}
-
-.brillo {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    480px circle at var(--mx, -999px) var(--my, -999px),
-    rgba(76, 111, 224, 0.12),
-    transparent 60%
-  );
-}
-
 /* Content -------------------------------------------------------------------------------- */
 
 .contenido {
@@ -187,18 +146,9 @@
 }
 
 @media (max-width: 767px) {
-  /* One soft light; no dots, no second stain, no light that follows a mouse. */
-  .puntos,
-  .manchaCian,
-  .brillo {
+  /* Plain: no dots. */
+  .puntos {
     display: none;
-  }
-
-  .manchaAzul {
-    width: 340px;
-    height: 340px;
-    right: -170px;
-    top: -150px;
   }
 
   .contenido {

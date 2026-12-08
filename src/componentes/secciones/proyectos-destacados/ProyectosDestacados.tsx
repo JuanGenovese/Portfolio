@@ -16,6 +16,7 @@ import {
   montarPestanasConScroll,
   type Sentido,
 } from '@/movimiento/pestanasConScroll'
+import { BrilloDelMouse } from '@/componentes/ui/BrilloDelMouse'
 import { ancla, ID, MARCA_DE_PESTANAS, marcaDeSalida } from '@/movimiento/marcas'
 import { ProyectosAcordeon } from './ProyectosAcordeon'
 import estilos from './ProyectosDestacados.module.css'
@@ -113,8 +114,7 @@ export function ProyectosDestacados() {
     <div ref={escena} className="escena-proyectos">
       <section id={ID.proyectoDestacado} className={`pantalla ${estilos.seccion}`}>
         <div aria-hidden="true" className={estilos.grilla} />
-        <div aria-hidden="true" className={`derivar ${estilos.mancha}`} />
-        <div aria-hidden="true" className={`destello ${estilos.linea}`} />
+        <BrilloDelMouse />
 
         <Revelar className={`contenedor ${estilos.contenido}`}>
           <div className={estilos.cabecera}>

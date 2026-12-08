@@ -32,19 +32,15 @@ describe('Encabezado', () => {
       <>
         <Encabezado />
         <main data-testid="principal" />
-        <footer data-testid="pie" />
       </>,
     )
     const principal = screen.getByTestId('principal')
-    const pie = screen.getByTestId('pie')
 
     await usuario.click(screen.getByRole('button', { name: 'Abrir menú' }))
     expect(principal).toHaveAttribute('inert')
-    expect(pie).toHaveAttribute('inert')
 
     await usuario.keyboard('{Escape}')
     expect(principal).not.toHaveAttribute('inert')
-    expect(pie).not.toHaveAttribute('inert')
   })
 
   it('en el celular el menú trae las secciones en orden, el tema y el CV', async () => {

@@ -1,17 +1,18 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { ZonaConBrillo } from './ZonaConBrillo'
+import { BrilloDelMouse } from './BrilloDelMouse'
 
-describe('brillo que sigue al mouse', () => {
-  it('mueve la luz con el mouse sin tocar el contenido, y la apaga al salir', () => {
+describe('BrilloDelMouse', () => {
+  it('mueve la luz con el mouse sobre la sección que lo contiene, y la apaga al salir', () => {
     vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cuadro) => {
       cuadro(0)
       return 1
     })
     render(
-      <ZonaConBrillo id="inicio">
+      <section>
+        <BrilloDelMouse />
         <p>Contenido</p>
-      </ZonaConBrillo>,
+      </section>,
     )
     const zona = screen.getByText('Contenido').closest('section')!
     const brillo = screen.getByTestId('brillo')

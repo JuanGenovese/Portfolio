@@ -3,7 +3,6 @@ import { Encabezado } from '@/componentes/secciones/encabezado/Encabezado'
 import { EscenaInicio } from '@/componentes/secciones/inicio/EscenaInicio'
 import { Inicio } from '@/componentes/secciones/inicio/Inicio'
 import { PantallaDeCarga } from '@/componentes/secciones/carga/PantallaDeCarga'
-import { Pie } from '@/componentes/secciones/pie/Pie'
 import { ProcesoVertical } from '@/componentes/secciones/como-trabajo/ProcesoVertical'
 import { ProyectosDestacados } from '@/componentes/secciones/proyectos-destacados/ProyectosDestacados'
 import { Trayectoria } from '@/componentes/secciones/trayectoria/Trayectoria'
@@ -28,7 +27,6 @@ export default function Pagina() {
         <Trayectoria />
         <Contacto />
       </main>
-      <Pie />
     </>
   )
 }

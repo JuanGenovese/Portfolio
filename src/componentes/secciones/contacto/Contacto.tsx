@@ -3,6 +3,7 @@ import { CONTACTO } from '@/contenido/trayectoria'
 import estilos from './Contacto.module.css'
 import { CopiarMail } from './CopiarMail'
 import { EscenaContacto } from './EscenaContacto'
+import { BrilloDelMouse } from '@/componentes/ui/BrilloDelMouse'
 import { Revelar } from '@/componentes/ui/Revelar'
 import { Tarjeta3D } from '@/componentes/ui/Tarjeta3D'
 import { MARCA_DE_CONTENIDO, MARCA_DE_PIEZA } from '@/movimiento/marcas'
@@ -30,7 +31,7 @@ export function Contacto() {
         <Tarjeta3D corte={32} grados={4} tono="oscuro" className={estilos.tarjeta}>
           <div className={`esquina ${estilos.bloque}`}>
             <div aria-hidden="true" className={estilos.puntos} />
-            <div aria-hidden="true" className={`derivar ${estilos.mancha}`} />
+            <BrilloDelMouse className={estilos.brillo} />
             <div className={estilos.contenido} {...MARCA_DE_CONTENIDO}>
               <div className={estilos.texto}>
                 <p className={`solo-movil ${estilos.etiqueta}`}>Contacto</p>

@@ -298,10 +298,6 @@ html:has(#carga:not([data-estado='saliendo']):not([data-estado='listo'])) .apare
   animation: up var(--duracion, 0.8s) var(--suave) var(--retraso, 0s) both;
 }
 
-.derivar {
-  animation: drift var(--duracion, 16s) ease-in-out 0s infinite var(--sentido, normal);
-}
-
 .latir {
   animation: pulse var(--duracion, 2s) infinite;
 }
@@ -309,11 +305,6 @@ html:has(#carga:not([data-estado='saliendo']):not([data-estado='listo'])) .apare
 .llenar {
   transform-origin: left;
   animation: fill var(--duracion, 3.8s) linear both;
-}
-
-.destello {
-  background-size: 200% 100%;
-  animation: sheen var(--duracion, 6s) linear infinite;
 }
 
 /* Sections appear once as they scroll in (Revelar sets data-visible). */
@@ -338,25 +329,6 @@ html:has(#carga:not([data-estado='saliendo']):not([data-estado='listo'])) .apare
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-@keyframes drift {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(-70px, 50px) scale(1.15);
-  }
-}
-
-@keyframes sheen {
-  from {
-    background-position: 200% 0;
-  }
-  to {
-    background-position: -200% 0;
   }
 }
 

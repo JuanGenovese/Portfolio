@@ -18,28 +18,6 @@
   mask-image: linear-gradient(180deg, #000, transparent 90%);
 }
 
-.mancha {
-  --duracion: 20s;
-  position: absolute;
-  width: 700px;
-  height: 700px;
-  right: -220px;
-  top: -260px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(76, 111, 224, 0.35), transparent 65%);
-  filter: blur(20px);
-  pointer-events: none;
-}
-
-.linea {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 1px;
-  background-image: linear-gradient(90deg, transparent, var(--azul-2), var(--cian), transparent);
-}
-
 .contenido {
   position: relative;
   padding-top: var(--seccion);
@@ -292,9 +270,8 @@
 }
 
 @media (max-width: 767px) {
-  /* Only the line of light on top: no grid, no drifting stain. */
-  .grilla,
-  .mancha {
+  /* No grid on a phone. */
+  .grilla {
     display: none;
   }
 

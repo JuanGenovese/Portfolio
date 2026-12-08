@@ -235,7 +235,6 @@ async function destapar(capa: HTMLElement, barra: HTMLElement) {
 export async function reproducirCarga() {
   const capa = document.getElementById(ID.carga)
   if (!capa || capa.dataset.estado) return
-  alVolverDeUnReinicio()
   capa.dataset.estado = 'esperando'
   const parte: Parte = (nombre) => capa.querySelector<HTMLElement>(selectorDeCarga(nombre))!
 
@@ -270,52 +269,4 @@ export async function reproducirCarga() {
     capa.dataset.estado = 'listo'
     capa.getAnimations({ subtree: true }).forEach((animacion) => animacion.cancel())
   }
-}
-
-/** Set before a restart (reiniciarConCarga): the reloaded page starts at the top. */
-const CLAVE_REINICIO = 'reinicio-con-carga'
-
-/**
- * Starts the page over: the loading screen covers it again at once (back in its first
- * state, the file glowing in the middle), and under it the page reloads at the top, so
- * every scene and demo starts fresh and the loading screen plays again from there.
- */
-export function reiniciarConCarga() {
-  const capa = document.getElementById(ID.carga)
-  if (capa) {
-    capa.getAnimations({ subtree: true }).forEach((animacion) => animacion.cancel())
-    // Back to the first state: what the script changed goes (the slices keep --capa).
-    capa.style.background = ''
-    for (const nombre of ['icono', 'barra', 'porcentaje'] as const) {
-      capa.querySelector(selectorDeCarga(nombre))?.removeAttribute('style')
-    }
-    const porcentaje = capa.querySelector(selectorDeCarga('porcentaje'))
-    if (porcentaje) porcentaje.textContent = '0%'
-    delete capa.dataset.estado
-  }
-  try {
-    sessionStorage.setItem(CLAVE_REINICIO, '1')
-  } catch {
-    // Storage blocked: the manual scroll restoration below still starts it at the top.
-  }
-  // Not where the scroll was, and not at a #section from the address.
-  history.scrollRestoration = 'manual'
-  history.replaceState(history.state, '', location.pathname + location.search)
-  location.reload()
-}
-
-/** After a restart: start at the top, then let the browser restore the scroll as usual. */
-function alVolverDeUnReinicio() {
-  let reinicio = false
-  try {
-    reinicio = sessionStorage.getItem(CLAVE_REINICIO) !== null
-    sessionStorage.removeItem(CLAVE_REINICIO)
-  } catch {
-    return
-  }
-  if (!reinicio) return
-  window.scrollTo({ top: 0, behavior: 'instant' })
-  const restaurar = () => (history.scrollRestoration = 'auto')
-  if (document.readyState === 'complete') setTimeout(restaurar, 0)
-  else window.addEventListener('load', () => setTimeout(restaurar, 0), { once: true })
 }

@@ -1,0 +1,17 @@
+.brillo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    var(--tamano-brillo, 480px) circle at var(--mx, -999px) var(--my, -999px),
+    var(--color-brillo, rgba(76, 111, 224, 0.12)),
+    transparent 60%
+  );
+}
+
+/* Touch: there is no mouse to follow. */
+@media (hover: none), (pointer: coarse) {
+  .brillo {
+    display: none;
+  }
+}

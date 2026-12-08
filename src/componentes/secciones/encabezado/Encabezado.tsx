@@ -65,7 +65,7 @@ export function Encabezado() {
     const desborde = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     // The menu covers the page: Tab must not reach what is hidden behind it.
-    const detras = [...document.querySelectorAll('main, footer')]
+    const detras = [...document.querySelectorAll('main')]
     detras.forEach((nodo) => nodo.setAttribute('inert', ''))
     document.addEventListener('keydown', conTecla)
     document.addEventListener('pointerdown', afuera)

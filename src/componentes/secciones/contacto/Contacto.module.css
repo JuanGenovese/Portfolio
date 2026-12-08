@@ -23,17 +23,9 @@
   mask-image: linear-gradient(90deg, transparent 30%, #000);
 }
 
-.mancha {
-  --duracion: 14s;
-  position: absolute;
-  width: 380px;
-  height: 380px;
-  right: -80px;
-  bottom: -160px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(127, 212, 255, 0.35), transparent 65%);
-  filter: blur(10px);
-  pointer-events: none;
+/* The light over the blue card: cyan, so it shows. */
+.brillo {
+  --color-brillo: rgba(127, 212, 255, 0.16);
 }
 
 .contenido {
@@ -124,7 +116,7 @@
   display: contents;
 }
 
-/* Phone: contact and footer share the last screen (DESIGN.md §9). ------------------------ */
+/* Phone: contact fills the last screen (DESIGN.md §9). ---------------------------------- */
 
 .copiar {
   flex: 0 0 48px;
@@ -156,9 +148,9 @@
 }
 
 @media (max-width: 767px) {
-  /* The block fills the last screen edge to edge (minus the header bar and the footer). */
+  /* The block fills the last screen edge to edge (minus the header bar). */
   .contacto {
-    min-height: calc(100svh - var(--barra-movil) - 61px);
+    min-height: calc(100svh - var(--barra-movil));
     padding-top: 0;
     padding-bottom: 0;
     scroll-snap-align: start;
@@ -180,13 +172,6 @@
   .puntos {
     -webkit-mask-image: linear-gradient(180deg, transparent 55%, #000);
     mask-image: linear-gradient(180deg, transparent 55%, #000);
-  }
-
-  .mancha {
-    width: 320px;
-    height: 320px;
-    right: -120px;
-    bottom: -120px;
   }
 
   /* Title and actions stay together as one group, centered in the block. */
