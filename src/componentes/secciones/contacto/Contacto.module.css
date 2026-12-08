@@ -290,6 +290,11 @@
     justify-content: center;
     /* The empty part of the stage overlaps the section above: clicks go through it. */
     pointer-events: none;
+    /*
+     * The card's 3D edge sits a few px right of it, even laid flat (it only fades): grown to
+     * the whole width, it would widen the page. Clip, not hidden: the stage stays sticky.
+     */
+    overflow-x: clip;
   }
 
   .contacto[data-escena] .tarjeta {
