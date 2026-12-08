@@ -37,8 +37,8 @@ export const dentroDelTramo = (desplazado: number, largo: number) =>
   desplazado >= -1 && desplazado <= largo + 1
 
 /**
- * Whether a wheel turn of `delta` px from `scroll` reaches into the stretch between `desde`
- * and `hasta`. Resting on an edge (within 1px) is not being in it: from there only a turn
+ * Whether a scroll of `delta` px from `scroll` reaches into the stretch between `desde`
+ * and `hasta`. Resting on an edge (within 1px) is not being in it: from there only a scroll
  * towards the inside does.
  */
 export function entraEnElTramo(

@@ -17,7 +17,7 @@ import { copiaQuieta, soloDecorado } from './copias'
 import { SE_VA } from './curvas'
 import { CONSULTA, coincide, prefiereMenosMovimiento, rellenoSuperior } from './entorno'
 import {
-  atenderLaRueda,
+  atenderPedidos,
   duenaDelScroll,
   elScrollEsDeOtra,
   hayNavegacion,
@@ -102,12 +102,13 @@ export function leerGesto({
 }
 
 /**
- * Reads a wheel turn of `delta` px from `scroll` over the pinned tabs, before the page moves
- * (same places as `leerGesto`). Pinned, it asks for the project next to `activo`, or past the
- * last one for the way out; from the next view, a turn up into the way asks for the way back.
+ * Reads a scroll of `delta` px asked from `scroll` (a wheel turn or a key) over the pinned
+ * tabs, before the page moves (same places as `leerGesto`). Pinned, it asks for the project
+ * next to `activo`, or past the last one for the way out; from the next view, a scroll up into
+ * the way asks for the way back.
  * 'nada': not theirs (above the first project the hero takes it), the page scrolls as usual.
  */
-export function leerRueda({
+export function leerPedido({
   scroll,
   delta,
   inicio,
@@ -280,11 +281,11 @@ export function montarPestanasConScroll(
     else if (gesto.tipo === 'cambiar') cambiar(gesto.indice)
   }
 
-  /** A wheel turn, before the page moves: true if it played something (the page stays put). */
-  const alGirar = (scroll: number, delta: number) => {
+  /** A scroll asked, before the page moves: true if it played something (the page stays put). */
+  const alPedir = (scroll: number, delta: number) => {
     if (!paso || bloqueo) return false
     atender(
-      leerRueda({
+      leerPedido({
         scroll,
         delta,
         inicio: inicio(),
@@ -353,7 +354,7 @@ export function montarPestanasConScroll(
   // Next frame: the hero's layout (which places this wrapper) is set by then.
   cuadro = requestAnimationFrame(disponer)
   const dejarDeVigilar = vigilarNavegacion()
-  const dejarDeAtender = atenderLaRueda(alGirar)
+  const dejarDeAtender = atenderPedidos('proyectos', alPedir)
   window.addEventListener('scroll', alDesplazar, { passive: true })
   window.addEventListener('resize', alCambiarTamano)
 

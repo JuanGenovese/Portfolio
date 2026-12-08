@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { leerGesto, leerRueda } from './pestanasConScroll'
+import { leerGesto, leerPedido } from './pestanasConScroll'
 
 // Four projects pinned from 1000px, one every 500px: the last one sits at 2500px and the
 // next view lands at 3500px.
@@ -56,10 +56,10 @@ describe('leerGesto', () => {
 
 const rueda = (scroll: number, delta: number, cambios: Partial<typeof base> = {}) => {
   const { inicio, paso, ultimo, activo, llegada } = { ...base, ...cambios }
-  return leerRueda({ scroll, delta, inicio, paso, ultimo, activo, llegada })
+  return leerPedido({ scroll, delta, inicio, paso, ultimo, activo, llegada })
 }
 
-describe('leerRueda', () => {
+describe('leerPedido', () => {
   it('fijada, cada giro pide el proyecto de al lado, por chico o grande que sea', () => {
     expect(rueda(1500, 2)).toEqual({ tipo: 'cambiar', indice: 2 })
     expect(rueda(1500, -2)).toEqual({ tipo: 'cambiar', indice: 0 })

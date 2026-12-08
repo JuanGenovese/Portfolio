@@ -13,10 +13,10 @@
  * that scroll is someone else's (`elScrollEsDeOtra`) or a link scrolling past
  * (`hayNavegacion`): then it only follows along.
  *
- * The wheel is read before the page moves (`atenderLaRueda`): a turn that is a scene's to
- * play never scrolls the page by itself, so no frame shows the page past where the scene
- * takes it. The scroll event stays as the fallback for what has no wheel (the scrollbar, the
- * keys, touch).
+ * The wheel and the scroll keys are read before the page moves (`atenderPedidos`): a scroll
+ * that is a scene's to play never moves the page by itself, so no frame shows the page past
+ * where the scene takes it. The scroll event stays as the fallback for the rest (the
+ * scrollbar, touch, Home and End).
  */
 
 import { suave } from './curvas'
@@ -198,12 +198,15 @@ export function vigilarNavegacion() {
 }
 
 /**
- * A scene's answer to a wheel turn of `delta` px (negative: up) from `scroll`, before the page
- * moves: true if the turn is its to play and it started playing.
+ * A scene's answer to a scroll of `delta` px (negative: up) asked from `scroll` by the wheel
+ * or a key, before the page moves: true if it is its to play and it started playing.
  */
-export type AlGirarLaRueda = (scroll: number, delta: number) => boolean
+export type AlPedirScroll = (scroll: number, delta: number) => boolean
 
-const atentas = new Set<AlGirarLaRueda>()
+/** The scenes from the top of the page down. */
+const ORDEN: readonly Escena[] = ['inicio', 'proyectos', 'contacto']
+
+const atentas = new Map<Escena, AlPedirScroll>()
 
 /** Px a wheel turn asks to scroll (negative: up), whatever unit it comes in. */
 export function pixelesDeRueda(evento: WheelEvent) {
@@ -212,7 +215,22 @@ export function pixelesDeRueda(evento: WheelEvent) {
   return evento.deltaY
 }
 
-/** A box inside the page with its own scroll takes the turn first, while it has room that way. */
+/**
+ * Px a key asks to scroll, as the browser would (an arrow 40px, a page most of the window).
+ * 0 for the rest: Home and End jump past every scene, as a link does, and only follow along.
+ */
+export function pixelesDeTecla(evento: KeyboardEvent) {
+  const pagina = Math.round(window.innerHeight * 0.875)
+  if (evento.key === ' ') return evento.shiftKey ? -pagina : pagina
+  if (evento.shiftKey) return 0
+  if (evento.key === 'ArrowDown') return 40
+  if (evento.key === 'ArrowUp') return -40
+  if (evento.key === 'PageDown') return pagina
+  if (evento.key === 'PageUp') return -pagina
+  return 0
+}
+
+/** A box inside the page with its own scroll takes it first, while it has room that way. */
 function seDesplazaPorDentro(objetivo: EventTarget | null, delta: number) {
   let nodo = objetivo instanceof Element ? objetivo : null
   while (nodo && nodo !== document.body && nodo !== document.documentElement) {
@@ -227,32 +245,63 @@ function seDesplazaPorDentro(objetivo: EventTarget | null, delta: number) {
   return false
 }
 
+/** Where the focus takes the key itself: typing, a list, a slider; and space presses buttons. */
+const USAN_LAS_TECLAS =
+  'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="listbox"], [role="menu"], [role="radiogroup"], [role="slider"], [role="spinbutton"]'
+const USAN_EL_ESPACIO =
+  'button, summary, [role="button"], [role="checkbox"], [role="switch"], [role="tab"]'
+
+function usaLaTecla(objetivo: EventTarget | null, tecla: string) {
+  if (!(objetivo instanceof Element)) return false
+  if (objetivo.closest(USAN_LAS_TECLAS)) return true
+  return tecla === ' ' && !!objetivo.closest(USAN_EL_ESPACIO)
+}
+
+/**
+ * Asks the scenes whether a scroll of `delta` px is theirs: true if one took it. The nearest
+ * one the way it goes asks first: a long scroll (a page up, say) can reach into two scenes,
+ * and the one it starts in plays.
+ */
+function preguntar(objetivo: EventTarget | null, delta: number) {
+  if (!delta || seDesplazaPorDentro(objetivo, delta)) return false
+  const orden = delta > 0 ? ORDEN : [...ORDEN].reverse()
+  return orden.some((escena) => atentas.get(escena)?.(window.scrollY, delta) ?? false)
+}
+
 const alGirarLaRueda = (evento: WheelEvent) => {
   // A scene playing holds the wheel back already (tomarElScroll). A link scrolling past is
   // only followed along. A pinch (ctrl) zooms, and a turn the browser does not let cancel can
   // only be followed (the scroll event does).
   if (duena || navegando || evento.ctrlKey || !evento.cancelable) return
   if (Math.abs(evento.deltaX) > Math.abs(evento.deltaY)) return
-  const delta = pixelesDeRueda(evento)
-  if (!delta || seDesplazaPorDentro(evento.target, delta)) return
-  for (const alGirar of atentas) {
-    if (alGirar(window.scrollY, delta)) {
-      evento.preventDefault()
-      return
-    }
-  }
+  if (preguntar(evento.target, pixelesDeRueda(evento))) evento.preventDefault()
+}
+
+const alApretarTecla = (evento: KeyboardEvent) => {
+  // Same as the wheel; with alt, ctrl or meta the key is a shortcut, not a scroll.
+  if (duena || navegando || evento.defaultPrevented) return
+  if (evento.altKey || evento.ctrlKey || evento.metaKey) return
+  if (usaLaTecla(evento.target, evento.key)) return
+  if (preguntar(evento.target, pixelesDeTecla(evento))) evento.preventDefault()
 }
 
 /**
- * A scene hears every wheel turn before the page moves (`alGirar`). Shared: one listener for
- * all the scenes; returns a function to stop hearing (the last one removes it).
+ * `escena` hears every scroll the wheel or a key asks for, before the page moves (`alPedir`).
+ * Shared: one pair of listeners for all the scenes; returns a function to stop hearing (the
+ * last one removes them).
  */
-export function atenderLaRueda(alGirar: AlGirarLaRueda) {
-  // Not passive: it must be able to keep the page from scrolling.
-  if (atentas.size === 0) window.addEventListener('wheel', alGirarLaRueda, { passive: false })
-  atentas.add(alGirar)
+export function atenderPedidos(escena: Escena, alPedir: AlPedirScroll) {
+  if (atentas.size === 0) {
+    // Not passive: it must be able to keep the page from scrolling.
+    window.addEventListener('wheel', alGirarLaRueda, { passive: false })
+    window.addEventListener('keydown', alApretarTecla)
+  }
+  atentas.set(escena, alPedir)
   return () => {
-    atentas.delete(alGirar)
-    if (atentas.size === 0) window.removeEventListener('wheel', alGirarLaRueda)
+    if (atentas.get(escena) === alPedir) atentas.delete(escena)
+    if (atentas.size === 0) {
+      window.removeEventListener('wheel', alGirarLaRueda)
+      window.removeEventListener('keydown', alApretarTecla)
+    }
   }
 }

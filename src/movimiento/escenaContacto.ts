@@ -22,7 +22,7 @@ import { suave } from './curvas'
 import { CONSULTA } from './entorno'
 import { SELECTOR_DE_CONTENIDO, SELECTOR_DE_PIEZA, SELECTOR_DE_TARJETA_3D } from './marcas'
 import {
-  atenderLaRueda,
+  atenderPedidos,
   desplazarHasta,
   duenaDelScroll,
   hayNavegacion,
@@ -109,8 +109,8 @@ function encender(raiz: HTMLElement, escenario: HTMLElement) {
       recorrido,
     })
 
-  /** A wheel turn into the scene plays it to the end it heads to, before the page moves. */
-  const alGirar = (scroll: number, delta: number) => {
+  /** A scroll asked into the scene plays it to the end it heads to, before the page moves. */
+  const alPedir = (scroll: number, delta: number) => {
     const actuales = medidas()
     const { recorrido, inicioEscena } = actuales
     if (recorrido <= 0) return false
@@ -190,7 +190,7 @@ function encender(raiz: HTMLElement, escenario: HTMLElement) {
 
   medir()
   const dejarDeVigilar = vigilarNavegacion()
-  const dejarDeAtender = atenderLaRueda(alGirar)
+  const dejarDeAtender = atenderPedidos('contacto', alPedir)
   // The web font changes the word widths: measure again once it is in.
   document.fonts?.ready.then(() => {
     if (raiz.dataset.escena !== undefined) medir()

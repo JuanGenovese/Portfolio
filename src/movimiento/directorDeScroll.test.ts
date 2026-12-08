@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-  atenderLaRueda,
+  atenderPedidos,
   desplazarHasta,
   duenaDelScroll,
   elScrollEsDeOtra,
@@ -107,7 +107,7 @@ describe('desplazarHasta', () => {
   })
 })
 
-describe('atenderLaRueda', () => {
+describe('atenderPedidos con la rueda', () => {
   const girar = (init: WheelEventInit = {}) => {
     const rueda = new WheelEvent('wheel', { cancelable: true, deltaY: 100, ...init })
     window.dispatchEvent(rueda)
@@ -117,7 +117,7 @@ describe('atenderLaRueda', () => {
   it('si la escena toma el giro, la página no se mueve; si no, sí', () => {
     let toma = true
     const alGirar = vi.fn(() => toma)
-    const dejar = atenderLaRueda(alGirar)
+    const dejar = atenderPedidos('inicio', alGirar)
     expect(girar().defaultPrevented).toBe(true)
     expect(alGirar).toHaveBeenLastCalledWith(window.scrollY, 100)
     toma = false
@@ -127,7 +127,7 @@ describe('atenderLaRueda', () => {
 
   it('pasa las líneas y las páginas a px', () => {
     const alGirar = vi.fn(() => false)
-    const dejar = atenderLaRueda(alGirar)
+    const dejar = atenderPedidos('inicio', alGirar)
     girar({ deltaY: -3, deltaMode: 1 })
     expect(alGirar).toHaveBeenLastCalledWith(window.scrollY, -120)
     girar({ deltaY: 1, deltaMode: 2 })
@@ -137,7 +137,7 @@ describe('atenderLaRueda', () => {
 
   it('no pregunta mientras una escena es dueña, ni por un pellizco o un giro de costado', () => {
     const alGirar = vi.fn(() => true)
-    const dejar = atenderLaRueda(alGirar)
+    const dejar = atenderPedidos('inicio', alGirar)
     const retencion = tomarElScroll('inicio')!
     girar()
     retencion.soltar()
@@ -150,7 +150,7 @@ describe('atenderLaRueda', () => {
 
   it('una caja con scroll propio se lleva el giro mientras tenga lugar', () => {
     const alGirar = vi.fn(() => true)
-    const dejar = atenderLaRueda(alGirar)
+    const dejar = atenderPedidos('inicio', alGirar)
     const caja = document.createElement('div')
     caja.style.overflowY = 'auto'
     Object.defineProperties(caja, {
@@ -169,8 +169,100 @@ describe('atenderLaRueda', () => {
 
   it('al dejar de atender, ya no pregunta', () => {
     const alGirar = vi.fn(() => true)
-    atenderLaRueda(alGirar)()
+    atenderPedidos('inicio', alGirar)()
     expect(girar().defaultPrevented).toBe(false)
     expect(alGirar).not.toHaveBeenCalled()
+  })
+})
+
+describe('atenderPedidos con el teclado', () => {
+  const apretar = (key: string, init: KeyboardEventInit = {}, objetivo: EventTarget = window) => {
+    const tecla = new KeyboardEvent('keydown', { key, cancelable: true, bubbles: true, ...init })
+    objetivo.dispatchEvent(tecla)
+    return tecla
+  }
+  const pagina = Math.round(window.innerHeight * 0.875)
+
+  it('las flechas, las páginas y el espacio piden lo que movería el navegador', () => {
+    const alPedir = vi.fn(() => true)
+    const dejar = atenderPedidos('inicio', alPedir)
+    expect(apretar('ArrowDown').defaultPrevented).toBe(true)
+    expect(alPedir).toHaveBeenLastCalledWith(window.scrollY, 40)
+    apretar('ArrowUp')
+    expect(alPedir).toHaveBeenLastCalledWith(window.scrollY, -40)
+    apretar('PageDown')
+    expect(alPedir).toHaveBeenLastCalledWith(window.scrollY, pagina)
+    apretar(' ', { shiftKey: true })
+    expect(alPedir).toHaveBeenLastCalledWith(window.scrollY, -pagina)
+    dejar()
+  })
+
+  it('Inicio, Fin, los atajos y las demás teclas no se le piden a las escenas', () => {
+    const alPedir = vi.fn(() => true)
+    const dejar = atenderPedidos('inicio', alPedir)
+    expect(apretar('Home').defaultPrevented).toBe(false)
+    apretar('End')
+    apretar('a')
+    apretar('ArrowDown', { ctrlKey: true })
+    apretar('ArrowDown', { shiftKey: true })
+    expect(alPedir).not.toHaveBeenCalled()
+    dejar()
+  })
+
+  it('donde el foco usa la tecla, la tecla es suya', () => {
+    const alPedir = vi.fn(() => true)
+    const dejar = atenderPedidos('inicio', alPedir)
+    const campo = document.createElement('input')
+    const boton = document.createElement('button')
+    const link = document.createElement('a')
+    document.body.append(campo, boton, link)
+    apretar('ArrowDown', {}, campo)
+    apretar(' ', {}, boton)
+    expect(alPedir).not.toHaveBeenCalled()
+    // A button takes space, not the arrows; a link takes neither.
+    apretar('ArrowDown', {}, boton)
+    apretar(' ', {}, link)
+    expect(alPedir).toHaveBeenCalledTimes(2)
+    campo.remove()
+    boton.remove()
+    link.remove()
+    dejar()
+  })
+
+  it('mientras una escena es dueña, no pregunta', () => {
+    const alPedir = vi.fn(() => true)
+    const dejar = atenderPedidos('inicio', alPedir)
+    const retencion = tomarElScroll('proyectos')!
+    expect(apretar('PageDown').defaultPrevented).toBe(true)
+    retencion.soltar()
+    expect(alPedir).not.toHaveBeenCalled()
+    dejar()
+  })
+})
+
+describe('atenderPedidos con varias escenas', () => {
+  it('pregunta primero a la más cercana en la dirección del scroll', () => {
+    const preguntadas: string[] = []
+    const anotar = (escena: 'inicio' | 'proyectos' | 'contacto') =>
+      atenderPedidos(escena, () => {
+        preguntadas.push(escena)
+        return false
+      })
+    // Registered out of order: the page's order is what counts.
+    const dejar = [anotar('contacto'), anotar('inicio'), anotar('proyectos')]
+    window.dispatchEvent(new WheelEvent('wheel', { cancelable: true, deltaY: 100 }))
+    expect(preguntadas).toEqual(['inicio', 'proyectos', 'contacto'])
+    preguntadas.length = 0
+    window.dispatchEvent(new WheelEvent('wheel', { cancelable: true, deltaY: -100 }))
+    expect(preguntadas).toEqual(['contacto', 'proyectos', 'inicio'])
+    dejar.forEach((dejarDeAtender) => dejarDeAtender())
+  })
+
+  it('la primera que lo toma se lo queda', () => {
+    const otra = vi.fn(() => true)
+    const dejar = [atenderPedidos('proyectos', () => true), atenderPedidos('inicio', otra)]
+    window.dispatchEvent(new WheelEvent('wheel', { cancelable: true, deltaY: -100 }))
+    expect(otra).not.toHaveBeenCalled()
+    dejar.forEach((dejarDeAtender) => dejarDeAtender())
   })
 })

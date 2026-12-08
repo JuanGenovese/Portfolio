@@ -23,7 +23,7 @@ import { FUERTE, LLEGA } from './curvas'
 import { CONSULTA, coincide, prefiereMenosMovimiento, rellenoSuperior } from './entorno'
 import { ATRIBUTO_DE_TRANSICION, ID, selectorDeTransicion, type PiezaDeTransicion } from './marcas'
 import {
-  atenderLaRueda,
+  atenderPedidos,
   desplazarHasta,
   duenaDelScroll,
   elScrollEsDeOtra,
@@ -477,8 +477,8 @@ export function montarEscena(contenedor: HTMLElement) {
     }
   }
 
-  /** A wheel turn into the transition plays it to the end it heads to, before the page moves. */
-  const alGirar = (scroll: number, delta: number) =>
+  /** A scroll asked into the transition plays it to the end it heads to, before the page moves. */
+  const alPedir = (scroll: number, delta: number) =>
     !!recorrido &&
     entraEnElTramo(scroll, delta, [0, recorrido]) &&
     reproducir(delta > 0 ? recorrido : 0)
@@ -514,7 +514,7 @@ export function montarEscena(contenedor: HTMLElement) {
 
   disponer()
   const dejarDeVigilar = vigilarNavegacion()
-  const dejarDeAtender = atenderLaRueda(alGirar)
+  const dejarDeAtender = atenderPedidos('inicio', alPedir)
   document.addEventListener('click', alHacerClic)
   window.addEventListener('scroll', alDesplazar, { passive: true })
   window.addEventListener('resize', alCambiarTamano)
