@@ -17,6 +17,7 @@ import {
   type Sentido,
 } from '@/movimiento/pestanasConScroll'
 import { BrilloDelMouse } from '@/componentes/ui/BrilloDelMouse'
+import { pestanaDeTecla } from '@/componentes/ui/teclasDePestanas'
 import { ancla, ID, MARCA_DE_PESTANAS, marcaDeSalida } from '@/movimiento/marcas'
 import { ProyectosAcordeon } from './ProyectosAcordeon'
 import estilos from './ProyectosDestacados.module.css'
@@ -98,13 +99,7 @@ export function ProyectosDestacados() {
   }, [mostrar])
 
   function conTeclado(evento: KeyboardEvent<HTMLButtonElement>) {
-    const ultimo = PROYECTOS_DESTACADOS.length - 1
-    const destino = {
-      ArrowRight: activo === ultimo ? 0 : activo + 1,
-      ArrowLeft: activo === 0 ? ultimo : activo - 1,
-      Home: 0,
-      End: ultimo,
-    }[evento.key]
+    const destino = pestanaDeTecla(evento.key, activo, PROYECTOS_DESTACADOS.length)
     if (destino === undefined) return
     evento.preventDefault()
     if (elegir(destino)) pestanas.current[destino]?.focus()

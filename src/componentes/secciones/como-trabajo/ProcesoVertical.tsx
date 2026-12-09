@@ -1,18 +1,18 @@
 'use client'
 
-import { useId, useState } from 'react'
-import { ETAPAS, SEGUNDOS_POR_ETAPA, SUBTITULO_PROCESO } from '@/contenido/sitio'
+import { useId } from 'react'
+import { ETAPAS, SUBTITULO_PROCESO } from '@/contenido/sitio'
 import estilos from './ProcesoVertical.module.css'
+import { useCicloDeEtapas } from './useCicloDeEtapas'
 
 /**
- * "Cómo trabajo" on a phone: the four stages run down the screen as a
- * timeline, so the section fills the tall screen instead of floating in the middle. The open
- * stage shows its text and a bar that fills; when the bar ends the next stage opens. Tapping
- * a stage opens it and stops the cycle; with reduced motion there is no bar, so it stays.
+ * "Cómo trabajo" on a phone: the four stages run down the screen as a timeline, so the
+ * section fills the tall screen instead of floating in the middle. The open stage shows its
+ * text and the bar that moves the cycle on (useCicloDeEtapas); tapping a stage opens it and
+ * stops the cycle.
  */
 export function ProcesoVertical({ id }: { id: string }) {
-  const [activa, setActiva] = useState(0)
-  const [enPausa, setEnPausa] = useState(false)
+  const { activa, pausar, elegir, barra } = useCicloDeEtapas()
   const base = useId()
 
   return (
@@ -20,7 +20,7 @@ export function ProcesoVertical({ id }: { id: string }) {
       id={id}
       className={`pantalla ${estilos.seccion}`}
       aria-labelledby={`${base}-titulo`}
-      onFocus={() => setEnPausa(true)}
+      onFocus={() => pausar(true)}
     >
       <div className={estilos.cabecera}>
         <h2 id={`${base}-titulo`} className={`titulo ${estilos.titulo}`}>
@@ -42,10 +42,7 @@ export function ProcesoVertical({ id }: { id: string }) {
                 aria-expanded={abierta}
                 aria-controls={idDetalle}
                 className={estilos.boton}
-                onClick={() => {
-                  setActiva(i)
-                  setEnPausa(true)
-                }}
+                onClick={() => elegir(i)}
               >
                 <span aria-hidden="true" className={estilos.numero}>
                   {etapa.numero}
@@ -68,11 +65,7 @@ export function ProcesoVertical({ id }: { id: string }) {
                         key={activa}
                         className={`llenar ${estilos.llenado}`}
                         data-testid="barra-vertical"
-                        style={{
-                          animationDuration: `${SEGUNDOS_POR_ETAPA}s`,
-                          animationPlayState: enPausa ? 'paused' : 'running',
-                        }}
-                        onAnimationEnd={() => setActiva((actual) => (actual + 1) % ETAPAS.length)}
+                        {...barra}
                       />
                     )}
                   </span>

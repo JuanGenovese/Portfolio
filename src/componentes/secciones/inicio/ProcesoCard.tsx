@@ -1,39 +1,28 @@
 'use client'
 
-import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { ETAPAS, SEGUNDOS_POR_ETAPA, STACK_ACTUAL, SUBTITULO_PROCESO } from '@/contenido/sitio'
+import { useId, useRef, type CSSProperties, type KeyboardEvent } from 'react'
+import { useCicloDeEtapas } from '@/componentes/secciones/como-trabajo/useCicloDeEtapas'
+import { pestanaDeTecla } from '@/componentes/ui/teclasDePestanas'
+import { Tarjeta3D } from '@/componentes/ui/Tarjeta3D'
+import { ETAPAS, STACK_ACTUAL, SUBTITULO_PROCESO } from '@/contenido/sitio'
 import { ID } from '@/movimiento/marcas'
 import estilos from './ProcesoCard.module.css'
-import { Tarjeta3D } from '@/componentes/ui/Tarjeta3D'
 
 /**
- * "Cómo trabajo": four stages that move on by themselves. The fill animation of the
- * active bar is the clock: when it ends, the next stage comes. Pausing the bar pauses the
- * card, and with reduced motion there is no animation, so it stays still.
+ * "Cómo trabajo" in the hero (desktop): the four stages as tabs that move on by themselves
+ * (useCicloDeEtapas). Hovering or focusing the card pauses it.
  */
 export function ProcesoCard() {
-  const [activa, setActiva] = useState(0)
-  const [enPausa, setEnPausa] = useState(false)
+  const { activa, pausar, elegir, barra } = useCicloDeEtapas()
   const pestanas = useRef<(HTMLButtonElement | null)[]>([])
   const base = useId()
 
-  function elegir(indice: number, { enfocar = false } = {}) {
-    setActiva(indice)
-    setEnPausa(true)
-    if (enfocar) pestanas.current[indice]?.focus()
-  }
-
   function conTeclado(evento: KeyboardEvent<HTMLButtonElement>) {
-    const ultima = ETAPAS.length - 1
-    const destino = {
-      ArrowRight: activa === ultima ? 0 : activa + 1,
-      ArrowLeft: activa === 0 ? ultima : activa - 1,
-      Home: 0,
-      End: ultima,
-    }[evento.key]
+    const destino = pestanaDeTecla(evento.key, activa, ETAPAS.length)
     if (destino === undefined) return
     evento.preventDefault()
-    elegir(destino, { enfocar: true })
+    elegir(destino)
+    pestanas.current[destino]?.focus()
   }
 
   return (
@@ -47,11 +36,11 @@ export function ProcesoCard() {
       <div
         id={ID.comoTrabajo}
         className={`esquina ${estilos.borde}`}
-        onMouseEnter={() => setEnPausa(true)}
-        onMouseLeave={() => setEnPausa(false)}
-        onFocus={() => setEnPausa(true)}
+        onMouseEnter={() => pausar(true)}
+        onMouseLeave={() => pausar(false)}
+        onFocus={() => pausar(true)}
         onBlur={(evento) => {
-          if (!evento.currentTarget.contains(evento.relatedTarget)) setEnPausa(false)
+          if (!evento.currentTarget.contains(evento.relatedTarget)) pausar(false)
         }}
       >
         <div className={`esquina ${estilos.tarjeta}`}>
@@ -95,11 +84,7 @@ export function ProcesoCard() {
                         key={activa}
                         className={`llenar ${estilos.llenado}`}
                         data-testid="barra-activa"
-                        style={{
-                          animationDuration: `${SEGUNDOS_POR_ETAPA}s`,
-                          animationPlayState: enPausa ? 'paused' : 'running',
-                        }}
-                        onAnimationEnd={() => setActiva((actual) => (actual + 1) % ETAPAS.length)}
+                        {...barra}
                       />
                     )}
                   </span>
