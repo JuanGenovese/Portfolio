@@ -198,3 +198,298 @@
   height: 100%;
   transition: width 0.6s var(--suave);
 }
+
+/*
+ * Each demo's own pieces. They come after the shared ones on purpose: with the same
+ * specificity, the later rule wins (a row's own padding over .fila's, say).
+ */
+
+/* Expediente digital ---------------------------------------------------------------------- */
+
+.area {
+  padding: 14px 16px;
+  flex-wrap: nowrap;
+  color: var(--oscuro-texto);
+}
+
+.area[data-estado='en curso'] {
+  background: rgba(76, 111, 224, 0.2);
+  border-color: var(--azul-2);
+}
+
+.area[data-estado='pendiente'] {
+  color: #7f8aa0;
+}
+
+.areaNombre {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.area .punto {
+  --duracion: 1.6s;
+  background: #3a4560;
+}
+
+.area[data-estado='listo'] .punto {
+  background: #2e9e6a;
+}
+
+.area[data-estado='en curso'] .punto {
+  background: var(--cian);
+}
+
+.areaEstado {
+  font-size: 13px;
+}
+
+/* MBTA ------------------------------------------------------------------------------------ */
+
+.entidad[data-alta='false'] {
+  opacity: 0.7;
+}
+
+.entidad[data-vinculo='activo'] {
+  border-color: var(--azul-2);
+}
+
+.entidad[data-vinculo='inactivo'] {
+  border-color: #5b6680;
+}
+
+.acciones {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The label and its choices on one line: the card fits the pinned section, no scroll. */
+.vincular {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.vincularEtiqueta {
+  margin-right: 4px;
+}
+
+.deposito {
+  padding: 10px 12px;
+  background: var(--oscuro-3);
+  color: var(--oscuro-texto);
+}
+
+/* What just happened, and the way back to the start beside it. */
+.pie {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.pieRegistro {
+  flex: 1;
+  min-width: 0;
+}
+
+.reiniciar {
+  flex: none;
+  padding: 8px 14px;
+}
+
+/* Gestión de proyectos -------------------------------------------------------------------- */
+
+.proyectos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Not a .boton: the chosen project keeps its border on hover. */
+.proyecto {
+  min-height: 44px;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid transparent;
+  background: var(--oscuro-2);
+  color: var(--oscuro-texto);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.proyecto[aria-pressed='true'] {
+  background: rgba(76, 111, 224, 0.18);
+  border-color: var(--azul-2);
+}
+
+.metricas {
+  padding: 16px;
+  background: var(--oscuro-3);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.metrica {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.metricaCabecera {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.rellenoAvance {
+  background: linear-gradient(90deg, var(--azul), var(--azul-2));
+}
+
+.rellenoPresupuesto {
+  background: linear-gradient(90deg, #2e9e8a, var(--cian));
+}
+
+.destacado {
+  color: var(--oscuro-texto);
+}
+
+.decisiones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.decision {
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Compras Digitales ----------------------------------------------------------------------- */
+
+.modalidades {
+  display: flex;
+  padding: 4px;
+  gap: 4px;
+  background: var(--oscuro-3);
+}
+
+.modalidad {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--oscuro-texto-3);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+.modalidad[aria-pressed='true'] {
+  background: linear-gradient(90deg, var(--azul), var(--azul-2));
+  color: #ffffff;
+}
+
+/* One of the two modes, fading in as it is chosen. */
+.vista {
+  --duracion: 0.35s;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.documento {
+  padding: 8px 8px 8px 14px;
+  flex-wrap: nowrap;
+}
+
+.nombreDocumento {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--oscuro-texto-3);
+}
+
+.documento[data-subido='true'] .nombreDocumento {
+  color: var(--oscuro-texto);
+}
+
+.documento .punto {
+  background: #3a4560;
+}
+
+.documento[data-subido='true'] .punto {
+  background: var(--ok);
+}
+
+.subir {
+  padding: 6px 12px;
+}
+
+/* A file still to upload: its button stands out, hovered or not. */
+.documento[data-subido='false'] .subir {
+  border-color: var(--azul-2);
+}
+
+.rellenoDocumentos {
+  background: linear-gradient(90deg, var(--azul), var(--azul-2), var(--cian));
+}
+
+.renglon {
+  padding: 10px 12px 10px 14px;
+}
+
+.renglon[data-adjudicado='true'] {
+  border-color: var(--ok);
+}
+
+.renglonNumero {
+  font-size: 12px;
+  color: var(--oscuro-texto-3);
+}
+
+.renglonNombre {
+  font-size: 14px;
+  color: var(--oscuro-texto);
+}
+
+.adjudicacion {
+  font-size: 12px;
+  color: var(--oscuro-texto-3);
+}
+
+.renglon[data-adjudicado='true'] .adjudicacion {
+  color: #7fd9a8;
+}
+
+.proveedores {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.proveedor {
+  padding: 6px 10px;
+}
+
+/* The chosen supplier, green, hovered or not. */
+.boton.proveedor[aria-pressed='true'] {
+  background: rgba(46, 158, 106, 0.22);
+  border-color: var(--ok);
+}

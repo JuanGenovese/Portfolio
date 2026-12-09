@@ -18,13 +18,10 @@ const COLOR: Record<EstadoDeProyecto, string> = {
   'En revisión': 'info',
 }
 
-function Barra({ nombre, valor, degrade }: { nombre: string; valor: number; degrade: string }) {
+function Barra({ nombre, valor, relleno }: { nombre: string; valor: number; relleno: string }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <div
-        className={estilos.texto}
-        style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}
-      >
+    <div className={estilos.metrica}>
+      <div className={`${estilos.texto} ${estilos.metricaCabecera}`}>
         <span>{nombre}</span>
         <span>{valor}%</span>
       </div>
@@ -36,7 +33,7 @@ function Barra({ nombre, valor, degrade }: { nombre: string; valor: number; degr
         aria-valuemin={0}
         aria-valuemax={100}
       >
-        <div className={estilos.relleno} style={{ width: `${valor}%`, background: degrade }} />
+        <div className={`${estilos.relleno} ${relleno}`} style={{ width: `${valor}%` }} />
       </div>
     </div>
   )
@@ -55,26 +52,14 @@ export function DemoProyectos() {
 
   return (
     <PanelDeDemo titulo="Tablero del intendente" base={460}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <div className={estilos.proyectos}>
         {PROYECTOS_DE_LA_DEMO.map((p, i) => (
           <button
             key={p.nombre}
             type="button"
-            className={estilos.boton}
+            className={estilos.proyecto}
             aria-pressed={i === elegido}
             onClick={() => setElegido(i)}
-            style={{
-              minHeight: 44,
-              padding: '10px 14px',
-              fontSize: 14,
-              textAlign: 'left',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 12,
-              background: i === elegido ? 'rgba(76,111,224,0.18)' : 'var(--oscuro-2)',
-              borderColor: i === elegido ? 'var(--azul-2)' : 'transparent',
-            }}
           >
             <span>{p.nombre}</span>
             <span className={estilos.chip} data-color={COLOR[estados[i]!]}>
@@ -84,48 +69,32 @@ export function DemoProyectos() {
         ))}
       </div>
 
-      <div
-        style={{
-          padding: 16,
-          background: 'var(--oscuro-3)',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 12,
-        }}
-      >
-        <Barra
-          nombre="Avance"
-          valor={proyecto.avance}
-          degrade="linear-gradient(90deg, var(--azul), var(--azul-2))"
-        />
+      <div className={estilos.metricas}>
+        <Barra nombre="Avance" valor={proyecto.avance} relleno={estilos.rellenoAvance} />
         <Barra
           nombre="Presupuesto ejecutado"
           valor={proyecto.presupuesto}
-          degrade="linear-gradient(90deg, #2E9E8A, #7FD4FF)"
+          relleno={estilos.rellenoPresupuesto}
         />
         <p className={estilos.chico}>
-          Última novedad: <span style={{ color: 'var(--oscuro-texto)' }}>{proyecto.novedad}</span>
+          Última novedad: <span className={estilos.destacado}>{proyecto.novedad}</span>
         </p>
       </div>
 
-      <div
-        role="group"
-        aria-label="Decisión sobre el proyecto"
-        style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}
-      >
+      <div role="group" aria-label="Decisión sobre el proyecto" className={estilos.decisiones}>
         {DECISIONES.map(({ estado, boton }) => (
           <button
             key={estado}
             type="button"
-            className={estilos.boton}
+            className={`${estilos.boton} ${estilos.decision}`}
             aria-pressed={estados[elegido] === estado}
             onClick={() => decidir(estado)}
-            style={{ minHeight: 44, padding: '10px 16px', fontSize: 14, fontWeight: 600 }}
           >
             {boton}
           </button>
         ))}
       </div>
+
       <Registro>{registro ?? 'Elegí un proyecto y tomá una decisión.'}</Registro>
     </PanelDeDemo>
   )

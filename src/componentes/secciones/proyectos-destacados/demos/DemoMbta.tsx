@@ -35,18 +35,16 @@ export function DemoMbta() {
           return (
             <li
               key={clave}
-              className={estilos.fila}
-              style={{
-                opacity: alta ? 1 : 0.7,
-                borderColor: vinculada ? (activo ? 'var(--azul-2)' : '#5B6680') : undefined,
-              }}
+              className={`${estilos.fila} ${estilos.entidad}`}
+              data-alta={alta}
+              data-vinculo={vinculada ? (activo ? 'activo' : 'inactivo') : undefined}
             >
               <span className={estilos.columna}>
                 {/* The account keeps its code in mono; people show their name. */}
                 <span className={clave === 'TA' ? estilos.mono : estilos.nombre}>{id}</span>
                 <span className={estilos.chico}>{detalleMbta(estado, clave)}</span>
               </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+              <span className={estilos.acciones}>
                 <span className={estilos.chip} data-color={alta ? 'ok' : 'error'}>
                   {alta ? 'Activo' : 'Baja'}
                 </span>
@@ -64,9 +62,8 @@ export function DemoMbta() {
         })}
       </ul>
 
-      {/* The label and its choices on one line: the card fits the pinned section, no scroll. */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-        <p className={estilos.texto} style={{ marginRight: 4 }}>
+      <div className={estilos.vincular}>
+        <p className={`${estilos.texto} ${estilos.vincularEtiqueta}`}>
           Vincular la cuenta TA-0031 con:
         </p>
         {BENEFICIARIOS.map((beneficiario) => {
@@ -87,25 +84,15 @@ export function DemoMbta() {
         })}
       </div>
 
-      <p
-        className={estilos.texto}
-        style={{
-          padding: '10px 12px',
-          background: 'var(--oscuro-3)',
-          color: 'var(--oscuro-texto)',
-        }}
-      >
-        {deposito(estado)}
-      </p>
-      {/* What just happened, and the way back to the start beside it. */}
-      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 16 }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
+      <p className={`${estilos.texto} ${estilos.deposito}`}>{deposito(estado)}</p>
+
+      <div className={estilos.pie}>
+        <div className={estilos.pieRegistro}>
           <Registro>{registroMbta(estado)}</Registro>
         </div>
         <button
           type="button"
-          className={estilos.boton}
-          style={{ flex: 'none', padding: '8px 14px' }}
+          className={`${estilos.boton} ${estilos.reiniciar}`}
           onClick={() => setEstado(MBTA_INICIAL)}
         >
           Reiniciar demo
