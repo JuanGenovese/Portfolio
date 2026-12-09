@@ -188,17 +188,20 @@ function encender(raiz: HTMLElement, escenario: HTMLElement) {
     esperaMedida = requestAnimationFrame(medir)
   }
 
+  /** Off once this instance is taken down: a later instance may own the same nodes. */
+  let encendida = true
   medir()
   const dejarDeVigilar = vigilarNavegacion()
   const dejarDeAtender = atenderPedidos('contacto', alPedir)
   // The web font changes the word widths: measure again once it is in.
   document.fonts?.ready.then(() => {
-    if (raiz.dataset.escena !== undefined) medir()
+    if (encendida) medir()
   })
   window.addEventListener('scroll', actualizar, { passive: true })
   window.addEventListener('resize', alRedimensionar)
 
   return () => {
+    encendida = false
     dejarDeVigilar()
     dejarDeAtender()
     soltarElScroll('contacto')
