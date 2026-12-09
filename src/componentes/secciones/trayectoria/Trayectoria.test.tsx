@@ -35,6 +35,11 @@ describe('Proyectos personales y experiencia', () => {
     expect(muni).toHaveAttribute('aria-expanded', 'true')
     expect(within(item('Córdoba Ciudad Inteligente')).getByText('Actual')).toBeVisible()
     expect(conicet).toHaveAttribute('aria-expanded', 'false')
+    // Only the latest role: another current one starts closed too.
+    expect(screen.getByRole('button', { name: /Herpetológica/ })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
 
     const detalle = document.getElementById(conicet.getAttribute('aria-controls')!)!
     expect(detalle).toHaveAttribute('aria-hidden', 'true')

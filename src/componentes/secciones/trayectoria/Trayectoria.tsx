@@ -1,12 +1,13 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import {
   coincide,
   EXPERIENCIA,
   FORMACION,
   PROYECTOS_PERSONALES,
   TECNOLOGIAS,
+  type Puesto,
   type Tecnologia,
 } from '@/contenido/trayectoria'
 import { FlechaAbajo } from '@/componentes/ui/FlechaAbajo'
@@ -55,23 +56,36 @@ function Desplegable({
   )
 }
 
+/** Whether the phone layout applies. On the server, and without matchMedia, it does not. */
+function useEsMovil() {
+  return useSyncExternalStore(
+    (avisar) => {
+      const consulta = window.matchMedia?.(CONSULTA.movil)
+      consulta?.addEventListener('change', avisar)
+      return () => consulta?.removeEventListener('change', avisar)
+    },
+    () => coincideLaConsulta(CONSULTA.movil),
+    () => false,
+  )
+}
+
 /**
- * Personal projects and experience share one technology filter. The
- * filter sticks under the header while you scroll through these two sections only, so you
- * can change it without scrolling back up.
+ * Personal projects and experience share one technology filter. The filter sticks under the
+ * header while you scroll through these two sections only, so you can change it without
+ * scrolling back up.
  */
 export function Trayectoria() {
   const [elegida, setElegida] = useState<Tecnologia>('Todas')
-  const [abiertos, setAbiertos] = useState<Record<string, boolean>>({ muni: true })
+  /** The roles opened or closed by hand; the rest keep their default. */
+  const [abiertos, setAbiertos] = useState<Record<string, boolean>>({})
   const [conFormacion, setConFormacion] = useState(false)
   const [pegada, setPegada] = useState(false)
   const marca = useRef<HTMLDivElement>(null)
+  const esMovil = useEsMovil()
   const opacidad = (etiquetas: readonly Tecnologia[]) => (coincide(etiquetas, elegida) ? 1 : 0.25)
-
-  // On a phone every role starts closed, to keep the screen light.
-  useEffect(() => {
-    if (coincideLaConsulta(CONSULTA.movil)) queueMicrotask(() => setAbiertos({}))
-  }, [])
+  // The latest role starts open; on a phone every role starts closed, to keep it light.
+  const estaAbierto = (puesto: Puesto) =>
+    abiertos[puesto.clave] ?? (!esMovil && puesto === EXPERIENCIA[0])
 
   // A 1px mark right above the bar, raised by the header's height (CSS): once it leaves the
   // top of the screen, the bar has gone under the header and is stuck.
@@ -180,7 +194,7 @@ export function Trayectoria() {
           <div aria-hidden="true" className={estilos.trazo} />
           <ol className={estilos.puestos}>
             {EXPERIENCIA.map((puesto) => {
-              const abierto = !!abiertos[puesto.clave]
+              const abierto = estaAbierto(puesto)
               return (
                 <li
                   key={puesto.clave}
