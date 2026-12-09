@@ -23,6 +23,10 @@ import { ProyectosAcordeon } from './ProyectosAcordeon'
 import estilos from './ProyectosDestacados.module.css'
 import { Revelar } from '@/componentes/ui/Revelar'
 
+/** "A, B y C.": a stack as one sentence. */
+const LISTA = new Intl.ListFormat('es', { type: 'conjunction' })
+const enUnaLinea = (stack: readonly string[]) => `${LISTA.format(stack)}.`
+
 const DEMOS: Record<ClaveDeProyecto, () => React.JSX.Element> = {
   expediente: DemoExpediente,
   mbta: DemoMbta,
@@ -186,7 +190,7 @@ export function ProyectosDestacados() {
               } as React.CSSProperties
             }
           >
-            <div className={estilos.info} data-angosta={proyecto.clave !== 'expediente'}>
+            <div className={estilos.info} data-angosta={!proyecto.principal}>
               {/* The label goes with the title, the stack with the description. */}
               <p className={estilos.etiqueta} {...marcaDeSalida('izquierda', 2)}>
                 {proyecto.etiqueta}
@@ -197,11 +201,7 @@ export function ProyectosDestacados() {
               <p className={estilos.descripcion} {...marcaDeSalida('izquierda', 3)}>
                 {proyecto.descripcion}
               </p>
-              {proyecto.resumen ? (
-                <p className={estilos.resumen} {...marcaDeSalida('izquierda', 3)}>
-                  {proyecto.resumen}
-                </p>
-              ) : (
+              {proyecto.principal ? (
                 <ul
                   className={estilos.stack}
                   aria-label="Tecnologías"
@@ -211,6 +211,10 @@ export function ProyectosDestacados() {
                     <li key={tecnologia}>{tecnologia}</li>
                   ))}
                 </ul>
+              ) : (
+                <p className={estilos.resumen} {...marcaDeSalida('izquierda', 3)}>
+                  {enUnaLinea(proyecto.stack)}
+                </p>
               )}
             </div>
             <Demo />

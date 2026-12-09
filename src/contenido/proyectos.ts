@@ -21,10 +21,9 @@ export interface ProyectoDestacado {
   etiqueta: string
   titulo: string
   descripcion: string
-  /** Shown as chips (Expediente) or as a line under the description (the summaries). */
   stack: readonly string[]
-  /** Mini projects: the stack in one line. */
-  resumen?: string
+  /** The main part: a wider column, and its stack as chips. The rest show it in one line. */
+  principal?: true
   /** Phone: what it is in one line, under the name in the closed row. */
   resumenCorto: string
 }
@@ -39,6 +38,7 @@ export const PROYECTOS_DESTACADOS: readonly ProyectoDestacado[] = [
     descripcion:
       'Sistema de trámites de punta a punta: iniciás un expediente, le adjuntás documentos y pasa entre áreas con su historial completo.',
     stack: ['React + TypeScript', 'Node + Express', 'REST', 'PostgreSQL', 'Redis', 'Docker'],
+    principal: true,
   },
   {
     clave: 'mbta',
@@ -49,7 +49,6 @@ export const PROYECTOS_DESTACADOS: readonly ProyectoDestacado[] = [
     descripcion:
       'Gestión de altas y bajas de proveedores internos de servicios (Monotributistas y Becarios) y sus cuentas de Tarjeta Activa.',
     stack: ['React + TypeScript', 'Node + Express', 'REST', 'PostgreSQL', 'Docker'],
-    resumen: 'React + TypeScript, Node + Express, REST, PostgreSQL y Docker.',
   },
   {
     clave: 'proyectos',
@@ -60,7 +59,6 @@ export const PROYECTOS_DESTACADOS: readonly ProyectoDestacado[] = [
     descripcion:
       'App de gestión interna para el equipo de intendencia para dar seguimiento al avance, el presupuesto y las novedades de los proyectos de la Municipalidad. Pueden ser aprobados, desaprobados o dejados en stand by.',
     stack: ['React + TypeScript', 'Node + Express', 'GraphQL', 'PostgreSQL', 'Redis', 'Docker'],
-    resumen: 'React + TypeScript, Node + Express, GraphQL, PostgreSQL, Redis y Docker.',
   },
   {
     clave: 'compras',
@@ -71,6 +69,5 @@ export const PROYECTOS_DESTACADOS: readonly ProyectoDestacado[] = [
     descripcion:
       'Gestiona la contratación de proveedores externos de productos y servicios de la Municipalidad, en dos modalidades: contratación directa, donde los interesados se postulan subiendo la documentación requerida, y subasta, del proyecto completo o por renglones.',
     stack: ['React + TypeScript', 'Node + Express', 'REST', 'PostgreSQL', 'Redis', 'Docker'],
-    resumen: 'React + TypeScript, Node + Express, REST, PostgreSQL, Redis y Docker.',
   },
 ]

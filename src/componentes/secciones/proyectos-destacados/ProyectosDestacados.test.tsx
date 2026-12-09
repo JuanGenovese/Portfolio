@@ -36,6 +36,19 @@ describe('Proyecto destacado', () => {
     )
   })
 
+  it('el expediente muestra su stack en chips; el resto, en una línea', async () => {
+    const usuario = userEvent.setup()
+    render(<ProyectosDestacados />)
+    const chips = within(panel()).getByRole('list', { name: 'Tecnologías' })
+    expect(within(chips).getAllByRole('listitem')).toHaveLength(6)
+
+    await usuario.click(screen.getByRole('tab', { name: 'MBTA' }))
+    expect(within(panel()).queryByRole('list', { name: 'Tecnologías' })).toBeNull()
+    expect(
+      within(panel()).getByText('React + TypeScript, Node + Express, REST, PostgreSQL y Docker.'),
+    ).toBeInTheDocument()
+  })
+
   it('el expediente pasa de área en área y vuelve a empezar', async () => {
     const usuario = userEvent.setup()
     render(<ProyectosDestacados />)
