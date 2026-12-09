@@ -4,6 +4,7 @@ import { useId, useState } from 'react'
 import { PROYECTOS_DESTACADOS, type ClaveDeProyecto } from '@/contenido/proyectos'
 import { FlechaAbajo } from '@/componentes/ui/FlechaAbajo'
 import estilos from './ProyectosAcordeon.module.css'
+import { Icono } from '@/componentes/ui/Icono'
 
 /**
  * Phone version of the featured project: a list of the four parts, one open
@@ -55,19 +56,9 @@ export function ProyectosAcordeon({
                     setConDemo((actual) => ({ ...actual, [proyecto.clave]: !muestraDemo }))
                   }
                 >
-                  <svg
-                    aria-hidden="true"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
+                  <Icono tamano={16} grosor={2}>
                     <path d="M8 5l11 7-11 7z" />
-                  </svg>
+                  </Icono>
                   {muestraDemo ? 'Ocultar la demo' : 'Probar la demo'}
                 </button>
                 {/* A plain box, so the demo card is not a flex item of the column. */}

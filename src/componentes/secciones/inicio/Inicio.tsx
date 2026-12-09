@@ -6,6 +6,7 @@ import { BotonVerProyecto } from './BotonVerProyecto'
 import estilos from './Inicio.module.css'
 import { ProcesoCard } from './ProcesoCard'
 import { ZonaConBrillo } from './ZonaConBrillo'
+import { Icono } from '@/componentes/ui/Icono'
 
 /** Staggered entrance of the hero. */
 const entrada = (retraso: number, duracion = 0.8) =>
@@ -65,20 +66,9 @@ export function Inicio() {
                 className={`btn ${estilos.secundario}`}
               >
                 Ver el proyecto<span className="solo-escritorio">&nbsp;destacado</span>
-                <svg
-                  aria-hidden="true"
-                  className="solo-movil"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
+                <Icono tamano={16} grosor={2} className="solo-movil">
                   <path d="M12 5v14M6 13l6 6 6-6" />
-                </svg>
+                </Icono>
               </BotonVerProyecto>
             </div>
           </div>

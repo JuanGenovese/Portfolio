@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { Icono } from '@/componentes/ui/Icono'
 
 /**
  * Copies the email on a phone, where a mailto link may open an app the visitor does not
@@ -33,19 +34,9 @@ export function CopiarMail({ email, className }: { email: string; className?: st
         aria-label={copiado ? 'Mail copiado' : 'Copiar el mail'}
         onClick={copiar}
       >
-        <svg
-          aria-hidden="true"
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke={copiado ? '#7FD9A8' : 'currentColor'}
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
+        <Icono tamano={18} stroke={copiado ? '#7FD9A8' : 'currentColor'}>
           {copiado ? <path d="M5 12l5 5 9-10" /> : <path d="M9 9h11v11H9zM5 15V4h11" />}
-        </svg>
+        </Icono>
       </button>
       <span aria-live="polite" className="solo-lectores">
         {copiado ? 'Mail copiado.' : estado === 'error' ? 'No se pudo copiar el mail.' : ''}

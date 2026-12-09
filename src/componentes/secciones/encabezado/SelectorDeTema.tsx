@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react'
 import { TEMA_PRINCIPAL, alCambiarElTema, aplicarTema, temaActual } from '@/tema/tema'
 import estilos from './Encabezado.module.css'
+import { Icono } from '@/componentes/ui/Icono'
 
 /** The theme on <html>. On the server it is the main theme; on the client it follows <html>. */
 function useTema() {
@@ -48,17 +49,7 @@ export function SelectorDeTema() {
       title={oscuro ? 'Pasar a modo claro' : 'Pasar a modo oscuro'}
       onClick={() => aplicarTema(oscuro ? 'claro' : 'oscuro')}
     >
-      <svg
-        aria-hidden="true"
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
+      <Icono tamano={20}>
         {oscuro ? (
           <>
             <circle cx="12" cy="12" r="4" />
@@ -67,7 +58,7 @@ export function SelectorDeTema() {
         ) : (
           <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
         )}
-      </svg>
+      </Icono>
     </button>
   )
 }

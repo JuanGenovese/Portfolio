@@ -15,6 +15,7 @@ import { Revelar } from '@/componentes/ui/Revelar'
 import { coincide as coincideLaConsulta, CONSULTA } from '@/movimiento/entorno'
 import { ID } from '@/movimiento/marcas'
 import estilos from './Trayectoria.module.css'
+import { Icono } from '@/componentes/ui/Icono'
 
 /** A row that opens and closes smoothly: a button on top, `children` folded under it. */
 function Desplegable({
@@ -151,19 +152,9 @@ export function Trayectoria() {
                 aria-label={`Ver repositorio de ${proyecto.nombre}`}
                 className={`solo-movil ${estilos.irAlRepo}`}
               >
-                <svg
-                  aria-hidden="true"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
+                <Icono tamano={18}>
                   <path d="M7 17L17 7M8 7h9v9" />
-                </svg>
+                </Icono>
               </a>
               <p className={`solo-escritorio ${estilos.descripcion}`}>{proyecto.descripcion}</p>
               <div className={`solo-escritorio ${estilos.stack}`}>
