@@ -6,7 +6,7 @@ import { EscenaContacto } from './EscenaContacto'
 import { BrilloDelMouse } from '@/componentes/ui/BrilloDelMouse'
 import { Revelar } from '@/componentes/ui/Revelar'
 import { Tarjeta3D } from '@/componentes/ui/Tarjeta3D'
-import { MARCA_DE_CONTENIDO, MARCA_DE_PIEZA } from '@/movimiento/marcas'
+import { ID, MARCA_DE_CONTENIDO, MARCA_DE_PIEZA } from '@/movimiento/marcas'
 
 /**
  * One span per word, so the scroll scene can slide each word from the block's layout to the
@@ -26,7 +26,7 @@ function Palabras({ texto }: { texto: string }) {
 
 export function Contacto() {
   return (
-    <Revelar id="contacto" className={`contenedor ${estilos.contacto}`}>
+    <Revelar id={ID.contacto} className={`contenedor ${estilos.contacto}`}>
       <EscenaContacto className={estilos.escenario}>
         <Tarjeta3D corte={32} grados={4} tono="oscuro" className={estilos.tarjeta}>
           <div className={`esquina ${estilos.bloque}`}>

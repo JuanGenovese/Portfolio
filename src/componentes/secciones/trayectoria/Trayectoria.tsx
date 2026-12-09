@@ -169,7 +169,7 @@ export function Trayectoria() {
         </ul>
       </Revelar>
 
-      <Revelar id="experiencia" className={`contenedor ${estilos.experiencia}`}>
+      <Revelar id={ID.experiencia} className={`contenedor ${estilos.experiencia}`}>
         <div className={estilos.columnaTitulo}>
           <h2 className={`titulo ${estilos.h2}`}>Experiencia</h2>
           <p className={`solo-escritorio ${estilos.ayuda}`}>

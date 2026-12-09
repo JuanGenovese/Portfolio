@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { ETAPAS, SEGUNDOS_POR_ETAPA, STACK_ACTUAL, SUBTITULO_PROCESO } from '@/contenido/sitio'
+import { ID } from '@/movimiento/marcas'
 import estilos from './ProcesoCard.module.css'
 import { Tarjeta3D } from '@/componentes/ui/Tarjeta3D'
 
@@ -44,7 +45,7 @@ export function ProcesoCard() {
       style={{ '--retraso': '0.5s', '--duracion': '0.9s' } as CSSProperties}
     >
       <div
-        id="como-trabajo"
+        id={ID.comoTrabajo}
         className={`esquina ${estilos.borde}`}
         onMouseEnter={() => setEnPausa(true)}
         onMouseLeave={() => setEnPausa(false)}

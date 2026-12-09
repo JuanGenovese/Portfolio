@@ -20,7 +20,7 @@ import { avanceEn, entraEnElTramo, escalonado, tramo, vaHaciaElFinal } from './c
 import { copiaQuieta, soloDecorado } from './copias'
 import { suave } from './curvas'
 import { CONSULTA } from './entorno'
-import { SELECTOR_DE_CONTENIDO, SELECTOR_DE_PIEZA, SELECTOR_DE_TARJETA_3D } from './marcas'
+import { ID, SELECTOR_DE_CONTENIDO, SELECTOR_DE_PIEZA, SELECTOR_DE_TARJETA_3D } from './marcas'
 import {
   atenderPedidos,
   desplazarHasta,
@@ -148,7 +148,7 @@ function encender(raiz: HTMLElement, escenario: HTMLElement) {
       contenido.offsetHeight + parseFloat(relleno.paddingTop) + parseFloat(relleno.paddingBottom)
     raiz.style.setProperty('--alto-inicial', `${alto}px`)
     // The final layout is centered in the part of the screen the header leaves free.
-    const encabezado = document.querySelector('header')
+    const encabezado = document.getElementById(ID.encabezado)
     raiz.style.setProperty('--alto-barra', `${encabezado?.offsetHeight ?? 0}px`)
 
     // Start: the content is centered on the stage (the card is centered and so is it).

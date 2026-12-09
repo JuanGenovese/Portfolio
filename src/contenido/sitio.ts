@@ -8,6 +8,7 @@ export const URL_DEL_CV = '/JuanCruzGenovese-FullStack.pdf'
 /** Name the browser gives the CV when it is downloaded (the `download` attribute). */
 export const NOMBRE_DEL_CV = 'JuanCruzGenovese - FullStack.pdf'
 
+/** Each href is one of the page's ids (ID in movimiento/marcas.ts): sitio.test.ts checks it. */
 export const NAVEGACION = [
   { href: '#proyectos', texto: 'Proyectos' },
   { href: '#experiencia', texto: 'Experiencia' },

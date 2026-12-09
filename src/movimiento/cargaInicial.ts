@@ -254,7 +254,7 @@ export async function reproducirCarga() {
     // start of the bar, taking on the bar's colors on the way.
     capa.dataset.estado = 'tirando'
     const icono = parte('icono')
-    const alto = document.querySelector('header')?.getBoundingClientRect().height ?? 64
+    const alto = document.getElementById(ID.encabezado)?.getBoundingClientRect().height ?? 64
     icono.style.animation = 'none'
     await aplanar(capa, parte)
     await estirar(capa, icono, alto)

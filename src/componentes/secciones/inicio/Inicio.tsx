@@ -13,7 +13,7 @@ const entrada = (retraso: number, duracion = 0.8) =>
 
 export function Inicio() {
   return (
-    <ZonaConBrillo id="inicio">
+    <ZonaConBrillo id={ID.inicio}>
       <div className={`contenedor ${estilos.contenido}`}>
         <div className={estilos.texto}>
           <p className={`aparecer ${estilos.linea}`} style={entrada(0.05, 0.7)}>

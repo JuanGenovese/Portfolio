@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { NAVEGACION, NAVEGACION_MOVIL, NOMBRE_DEL_CV, URL_DEL_CV } from '@/contenido/sitio'
 import { CONSULTA } from '@/movimiento/entorno'
-import { marcaDeTransicion } from '@/movimiento/marcas'
+import { ancla, ID, marcaDeTransicion } from '@/movimiento/marcas'
 import estilos from './Encabezado.module.css'
 import { SelectorDeTema, SelectorDeTemaMovil } from './SelectorDeTema'
 
@@ -65,13 +65,13 @@ export function Encabezado() {
     const desborde = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     // The menu covers the page: Tab must not reach what is hidden behind it.
-    const detras = [...document.querySelectorAll('main')]
-    detras.forEach((nodo) => nodo.setAttribute('inert', ''))
+    const detras = document.getElementById(ID.contenido)
+    detras?.setAttribute('inert', '')
     document.addEventListener('keydown', conTecla)
     document.addEventListener('pointerdown', afuera)
     escritorio?.addEventListener('change', alCrecer)
     return () => {
-      detras.forEach((nodo) => nodo.removeAttribute('inert'))
+      detras?.removeAttribute('inert')
       document.body.style.overflow = desborde
       document.removeEventListener('keydown', conTecla)
       document.removeEventListener('pointerdown', afuera)
@@ -82,9 +82,9 @@ export function Encabezado() {
   const cerrar = () => setAbierto(false)
 
   return (
-    <header ref={encabezado} className={estilos.encabezado}>
+    <header ref={encabezado} id={ID.encabezado} className={estilos.encabezado}>
       <div ref={barra} className={`contenedor ${estilos.barra}`}>
-        <a href="#inicio" className={estilos.marca} onClick={cerrar}>
+        <a href={ancla(ID.inicio)} className={estilos.marca} onClick={cerrar}>
           <span aria-hidden="true" className={`esquina ${estilos.logo}`} />
           Juan Cruz Genovese
         </a>

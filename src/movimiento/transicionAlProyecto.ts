@@ -309,7 +309,10 @@ function armarEscena(destino: HTMLElement) {
   const cajaBoton = copiaBoton!.caja
   const estiloBoton = getComputedStyle(boton)
   const fondo = getComputedStyle(destino).backgroundColor
-  const arriba = Math.max(0, document.querySelector('header')?.getBoundingClientRect().bottom ?? 0)
+  const arriba = Math.max(
+    0,
+    document.getElementById(ID.encabezado)?.getBoundingClientRect().bottom ?? 0,
+  )
   const ancho = window.innerWidth
   const alto = window.innerHeight - arriba
   const telon = document.createElement('div')

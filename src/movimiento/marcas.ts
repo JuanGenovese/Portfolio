@@ -7,13 +7,26 @@
  * The CSS uses some of these names too (globals.css, the modules): rename them there as well.
  */
 
-/** Ids the scripts look up. */
+/**
+ * The page's ids: the scripts look them up and the links inside the page point to them (the
+ * navigation in contenido/sitio.ts too: its test checks every link against these).
+ */
 export const ID = {
+  /** The fixed header: the scenes measure it. */
+  encabezado: 'encabezado',
+  /** The main content: the skip link's target, and what the open phone menu makes inert. */
+  contenido: 'contenido',
   /** The first-load screen (PantallaDeCarga). */
   carga: 'carga',
+  inicio: 'inicio',
   proyectoDestacado: 'proyecto-destacado',
   /** "Proyectos personales y experiencia": where the way out of the featured project lands. */
   proyectos: 'proyectos',
+  experiencia: 'experiencia',
+  /** "Cómo trabajo": a card in the hero on desktop, a screen of its own on a phone. */
+  comoTrabajo: 'como-trabajo',
+  comoTrabajoMovil: 'como-trabajo-movil',
+  contacto: 'contacto',
 } as const
 
 export const ancla = (id: (typeof ID)[keyof typeof ID]) => `#${id}` as const

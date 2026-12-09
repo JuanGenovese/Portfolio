@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
+import { ID } from '@/movimiento/marcas'
 import { Encabezado } from './Encabezado'
 
 describe('Encabezado', () => {
@@ -31,7 +32,7 @@ describe('Encabezado', () => {
     render(
       <>
         <Encabezado />
-        <main data-testid="principal" />
+        <main id={ID.contenido} data-testid="principal" />
       </>,
     )
     const principal = screen.getByTestId('principal')
