@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useId, useState, type ComponentType } from 'react'
 import { PROYECTOS_DESTACADOS, type ClaveDeProyecto } from '@/contenido/proyectos'
 import { FlechaAbajo } from '@/componentes/ui/FlechaAbajo'
 import estilos from './ProyectosAcordeon.module.css'
@@ -11,11 +11,7 @@ import { Icono } from '@/componentes/ui/Icono'
  * at a time. A closed row shows the name and one line; an open one adds the description and
  * the stack, and the demo opens only when asked for.
  */
-export function ProyectosAcordeon({
-  demos,
-}: {
-  demos: Record<ClaveDeProyecto, () => React.JSX.Element>
-}) {
+export function ProyectosAcordeon({ demos }: { demos: Record<ClaveDeProyecto, ComponentType> }) {
   const [abierto, setAbierto] = useState<ClaveDeProyecto | null>(null)
   const [conDemo, setConDemo] = useState<Partial<Record<ClaveDeProyecto, boolean>>>({})
   const base = useId()

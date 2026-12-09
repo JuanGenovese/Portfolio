@@ -12,7 +12,7 @@ export function EscenaContacto({
   className,
   children,
 }: {
-  className: string
+  className?: string
   children: ReactNode
 }) {
   const escenario = useRef<HTMLDivElement>(null)

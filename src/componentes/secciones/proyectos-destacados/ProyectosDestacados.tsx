@@ -1,6 +1,15 @@
 'use client'
 
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentType,
+  type CSSProperties,
+  type KeyboardEvent,
+} from 'react'
 import {
   PROYECTO_DESTACADO,
   PROYECTOS_DESTACADOS,
@@ -27,7 +36,7 @@ import { Revelar } from '@/componentes/ui/Revelar'
 const LISTA = new Intl.ListFormat('es', { type: 'conjunction' })
 const enUnaLinea = (stack: readonly string[]) => `${LISTA.format(stack)}.`
 
-const DEMOS: Record<ClaveDeProyecto, () => React.JSX.Element> = {
+const DEMOS: Record<ClaveDeProyecto, ComponentType> = {
   expediente: DemoExpediente,
   mbta: DemoMbta,
   proyectos: DemoProyectos,
@@ -187,7 +196,7 @@ export function ProyectosDestacados() {
                 // It comes in as the old one goes, and ends with the change.
                 '--duracion': `${DURACION_CAMBIO * 0.8}ms`,
                 '--retraso': `${DURACION_CAMBIO * 0.2}ms`,
-              } as React.CSSProperties
+              } as CSSProperties
             }
           >
             <div className={estilos.info} data-angosta={!proyecto.principal}>

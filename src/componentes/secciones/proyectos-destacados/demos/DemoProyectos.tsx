@@ -18,7 +18,7 @@ const COLOR: Record<EstadoDeProyecto, string> = {
   'En revisión': 'info',
 }
 
-function Barra({ nombre, valor, relleno }: { nombre: string; valor: number; relleno: string }) {
+function Barra({ nombre, valor, relleno }: { nombre: string; valor: number; relleno?: string }) {
   return (
     <div className={estilos.metrica}>
       <div className={`${estilos.texto} ${estilos.metricaCabecera}`}>
