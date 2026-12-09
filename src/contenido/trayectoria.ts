@@ -25,7 +25,7 @@ export interface ProyectoPersonal {
   etiquetas: readonly Tecnologia[]
 }
 
-/** Projects without their own public repository link to the GitHub profile. */
+/** The GitHub profile: a contact link, and where projects without a public repo point. */
 const PERFIL_DE_GITHUB = 'https://github.com/JuanGenovese'
 
 export const PROYECTOS_PERSONALES: readonly ProyectoPersonal[] = [
@@ -116,10 +116,12 @@ export const FORMACION = [
   { titulo: 'Inglés', lugar: 'B2' },
 ] as const
 
+const EMAIL = 'juancruzgenovese22@gmail.com'
+
 export const CONTACTO = {
-  email: { texto: 'juancruzgenovese22@gmail.com', href: 'mailto:juancruzgenovese22@gmail.com' },
+  email: { texto: EMAIL, href: `mailto:${EMAIL}` },
   linkedin: 'https://www.linkedin.com/in/juancruzgenovese/',
-  github: 'https://github.com/JuanGenovese',
+  github: PERFIL_DE_GITHUB,
 } as const
 
 /** Fully visible when the filter is off or the item uses the chosen technology. */
