@@ -39,6 +39,8 @@ export const ENTIDADES_MBTA: Record<
   TA: { id: 'TA-0031', tipo: 'Cuenta de Tarjeta Activa', sueldo: 0, femenino: true },
 }
 
+const CUENTA = ENTIDADES_MBTA.TA.id
+
 export interface EstadoMbta {
   activos: Record<ClaveMbta, boolean>
   vinculo: Beneficiario | null
@@ -57,6 +59,10 @@ export const vinculoActivo = ({ activos, vinculo }: EstadoMbta) =>
 
 const estaVinculado = (clave: ClaveMbta, vinculo: Beneficiario | null) =>
   clave === 'TA' ? vinculo !== null : vinculo === clave
+
+/** Whether the entity takes part in the link and, if it does, whether the link is active. */
+export const vinculoDe = (estado: EstadoMbta, clave: ClaveMbta) =>
+  !estaVinculado(clave, estado.vinculo) ? null : vinculoActivo(estado) ? 'activo' : 'inactivo'
 
 const dadoDe = (clave: ClaveMbta, alta: boolean) => {
   const { id, femenino } = ENTIDADES_MBTA[clave]
@@ -93,10 +99,10 @@ export function alternarAlta(estado: EstadoMbta, clave: ClaveMbta): EstadoMbta {
       const cuentaActiva = activos.TA
       activos.TA = false
       registro += cuentaActiva
-        ? ` TA-0031 también pasa a baja y no se puede dar de alta hasta que ${beneficiario} vuelva a estar de alta.`
-        : ` TA-0031 sigue de baja y no se puede dar de alta hasta que ${beneficiario} vuelva a estar de alta.`
+        ? ` ${CUENTA} también pasa a baja y no se puede dar de alta hasta que ${beneficiario} vuelva a estar de alta.`
+        : ` ${CUENTA} sigue de baja y no se puede dar de alta hasta que ${beneficiario} vuelva a estar de alta.`
     } else {
-      registro += ' TA-0031 sigue de baja: hay que darla de alta a mano.'
+      registro += ` ${CUENTA} sigue de baja: hay que darla de alta a mano.`
     }
   }
   return { ...estado, activos, registro }
@@ -111,14 +117,14 @@ export function vincular(estado: EstadoMbta, beneficiario: Beneficiario): Estado
   return {
     ...estado,
     vinculo: beneficiario,
-    registro: `TA-0031 vinculada con ${ENTIDADES_MBTA[beneficiario].id}. El vínculo es único: ya no se puede vincular con otro beneficiario.`,
+    registro: `${CUENTA} vinculada con ${ENTIDADES_MBTA[beneficiario].id}. El vínculo es único: ya no se puede vincular con otro beneficiario.`,
   }
 }
 
 export const registroMbta = (estado: EstadoMbta) =>
   estado.registro ??
   (estado.vinculo
-    ? 'El vínculo es único: TA-0031 ya no se puede vincular con otro beneficiario.'
+    ? `El vínculo es único: ${CUENTA} ya no se puede vincular con otro beneficiario.`
     : 'Vinculá la cuenta con un beneficiario activo. Ojo: el vínculo es para siempre.')
 
 const pesos = (monto: number) => `$ ${Math.round(monto).toLocaleString('es-AR')}`
@@ -126,17 +132,18 @@ const pesos = (monto: number) => `$ ${Math.round(monto).toLocaleString('es-AR')}
 export function deposito(estado: EstadoMbta) {
   if (!vinculoActivo(estado)) return 'Sin depósito: la cuenta no tiene un vínculo activo.'
   const { id, sueldo } = ENTIDADES_MBTA[estado.vinculo!]
-  return `Depósito mensual en TA-0031: ${pesos(sueldo * 0.1)} (10% del sueldo de ${id})`
+  return `Depósito mensual en ${CUENTA}: ${pesos(sueldo * 0.1)} (10% del sueldo de ${id})`
 }
 
 /** The line under each entity: its type, plus the link state when it has one. */
 export function detalleMbta(estado: EstadoMbta, clave: ClaveMbta) {
   const { tipo } = ENTIDADES_MBTA[clave]
-  if (!estaVinculado(clave, estado.vinculo)) return tipo
+  const vinculo = vinculoDe(estado, clave)
+  if (!vinculo) return tipo
   if (!puedeAlternar(estado, clave)) {
     return `${tipo} · bloqueada hasta el alta de ${ENTIDADES_MBTA[estado.vinculo!].id}`
   }
-  return `${tipo}${vinculoActivo(estado) ? ' · vínculo activo' : ' · vínculo inactivo'}`
+  return `${tipo} · vínculo ${vinculo}`
 }
 
 // ---- Gestión de proyectos ------------------------------------------------------------------
@@ -149,26 +156,27 @@ export const PROYECTOS_DE_LA_DEMO = [
     avance: 62,
     presupuesto: 55,
     novedad: 'Se terminó la estructura del primer piso.',
+    estadoInicial: 'Aprobado',
   },
   {
     nombre: 'Ciclovía en avenida principal',
     avance: 30,
     presupuesto: 41,
     novedad: 'Se adjudicó el segundo tramo.',
+    estadoInicial: 'En revisión',
   },
   {
     nombre: 'Renovación de plaza',
     avance: 85,
     presupuesto: 78,
     novedad: 'Falta instalar la iluminación.',
+    estadoInicial: 'Stand by',
   },
 ] as const
 
-export const ESTADOS_INICIALES: readonly EstadoDeProyecto[] = [
-  'Aprobado',
-  'En revisión',
-  'Stand by',
-]
+export const ESTADOS_INICIALES: readonly EstadoDeProyecto[] = PROYECTOS_DE_LA_DEMO.map(
+  (proyecto) => proyecto.estadoInicial,
+)
 
 export const DECISIONES: readonly { estado: EstadoDeProyecto; boton: string }[] = [
   { estado: 'Aprobado', boton: 'Aprobar' },
@@ -188,7 +196,8 @@ export const DOCUMENTOS = [
   'Certificado fiscal',
 ] as const
 
-export const DOCUMENTOS_INICIALES: readonly boolean[] = [true, false, false, false]
+/** The first document starts uploaded, so the demo opens halfway through. */
+export const DOCUMENTOS_INICIALES: readonly boolean[] = DOCUMENTOS.map((_, i) => i === 0)
 
 export const porcentajeDeDocumentos = (subidos: readonly boolean[]) =>
   Math.round((subidos.filter(Boolean).length / DOCUMENTOS.length) * 100)
@@ -208,6 +217,8 @@ export const RENGLONES = [
 
 export const PROVEEDORES = ['Proveedor A', 'Proveedor B'] as const
 export type Proveedor = (typeof PROVEEDORES)[number]
+
+export const ADJUDICACION_INICIAL: readonly (Proveedor | null)[] = RENGLONES.map(() => null)
 
 /** Each line item has a single supplier: picking another replaces it. */
 export const adjudicar = (actuales: readonly (Proveedor | null)[], renglon: number, a: Proveedor) =>

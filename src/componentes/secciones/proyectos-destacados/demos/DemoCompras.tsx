@@ -4,6 +4,7 @@ import { useState } from 'react'
 import estilos from './Demo.module.css'
 import {
   adjudicar,
+  ADJUDICACION_INICIAL,
   DOCUMENTOS,
   DOCUMENTOS_INICIALES,
   porcentajeDeDocumentos,
@@ -11,7 +12,6 @@ import {
   registroDeDocumentos,
   registroDeSubasta,
   RENGLONES,
-  type Proveedor,
 } from './logica'
 import { PanelDeDemo, Registro } from './PanelDeDemo'
 
@@ -25,7 +25,7 @@ const MODALIDADES: readonly { valor: Modalidad; nombre: string }[] = [
 export function DemoCompras() {
   const [modalidad, setModalidad] = useState<Modalidad>('directa')
   const [subidos, setSubidos] = useState(DOCUMENTOS_INICIALES)
-  const [adjudicados, setAdjudicados] = useState<readonly (Proveedor | null)[]>([null, null, null])
+  const [adjudicados, setAdjudicados] = useState(ADJUDICACION_INICIAL)
   const porcentaje = porcentajeDeDocumentos(subidos)
 
   return (

@@ -12,7 +12,7 @@ import {
   puedeVincular,
   registroMbta,
   vincular,
-  vinculoActivo,
+  vinculoDe,
   type Beneficiario,
   type ClaveMbta,
 } from './logica'
@@ -23,21 +23,19 @@ const BENEFICIARIOS: readonly Beneficiario[] = ['B1', 'B2']
 
 export function DemoMbta() {
   const [estado, setEstado] = useState(MBTA_INICIAL)
-  const activo = vinculoActivo(estado)
 
   return (
     <PanelDeDemo titulo="Altas, bajas y vínculos" base={440}>
       <ul className={estilos.lista} data-junta="true">
         {CLAVES.map((clave) => {
           const alta = estado.activos[clave]
-          const vinculada = clave === 'TA' ? estado.vinculo !== null : estado.vinculo === clave
           const { id } = ENTIDADES_MBTA[clave]
           return (
             <li
               key={clave}
               className={`${estilos.fila} ${estilos.entidad}`}
               data-alta={alta}
-              data-vinculo={vinculada ? (activo ? 'activo' : 'inactivo') : undefined}
+              data-vinculo={vinculoDe(estado, clave) ?? undefined}
             >
               <span className={estilos.columna}>
                 {/* The account keeps its code in mono; people show their name. */}
@@ -64,7 +62,7 @@ export function DemoMbta() {
 
       <div className={estilos.vincular}>
         <p className={`${estilos.texto} ${estilos.vincularEtiqueta}`}>
-          Vincular la cuenta TA-0031 con:
+          Vincular la cuenta {ENTIDADES_MBTA.TA.id} con:
         </p>
         {BENEFICIARIOS.map((beneficiario) => {
           const elegido = estado.vinculo === beneficiario

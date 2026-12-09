@@ -15,6 +15,7 @@ import {
   siguienteArea,
   vincular,
   vinculoActivo,
+  vinculoDe,
 } from './logica'
 
 describe('Expediente digital', () => {
@@ -86,6 +87,15 @@ describe('MBTA', () => {
     expect(puedeVincular(alternarAlta(MBTA_INICIAL, 'B1'), 'B1')).toBe(false)
     expect(puedeVincular(alternarAlta(MBTA_INICIAL, 'TA'), 'B2')).toBe(false)
     expect(registroMbta(MBTA_INICIAL)).toMatch(/Ojo: el vínculo es para siempre/)
+  })
+
+  it('solo la cuenta y su beneficiario forman parte del vínculo', () => {
+    const vinculado = vincular(MBTA_INICIAL, 'B1')
+    expect(vinculoDe(MBTA_INICIAL, 'TA')).toBeNull()
+    expect(vinculoDe(vinculado, 'B2')).toBeNull()
+    expect(vinculoDe(vinculado, 'B1')).toBe('activo')
+    expect(vinculoDe(vinculado, 'TA')).toBe('activo')
+    expect(vinculoDe(alternarAlta(vinculado, 'TA'), 'B1')).toBe('inactivo')
   })
 })
 
