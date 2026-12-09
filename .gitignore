@@ -40,8 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Notas locales
-README.md
+# Instrucciones para agentes que `next dev` regenera
+AGENTS.md
 
 # Configuración local de Claude Code
 .claude/
