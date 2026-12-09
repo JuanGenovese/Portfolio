@@ -5,7 +5,7 @@ import { ETAPAS, SEGUNDOS_POR_ETAPA, SUBTITULO_PROCESO } from '@/contenido/sitio
 import estilos from './ProcesoVertical.module.css'
 
 /**
- * "Cómo trabajo" on a phone (DESIGN.md §9): the four stages run down the screen as a
+ * "Cómo trabajo" on a phone: the four stages run down the screen as a
  * timeline, so the section fills the tall screen instead of floating in the middle. The open
  * stage shows its text and a bar that fills; when the bar ends the next stage opens. Tapping
  * a stage opens it and stops the cycle; with reduced motion there is no bar, so it stays.

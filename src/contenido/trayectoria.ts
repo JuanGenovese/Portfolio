@@ -18,7 +18,7 @@ export interface ProyectoPersonal {
   nombre: string
   descripcion: string
   stack: string
-  /** Phone: what it is and with what, in one line (DESIGN.md §9). */
+  /** Phone: what it is and with what, in one line. */
   resumenCorto: string
   repositorio: string
   /** What the technology filter matches. */

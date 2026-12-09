@@ -4,9 +4,9 @@
  * values follow the scroll:
  *
  * - `--p` (0 → 1): the card grows from its place in the page to the whole screen.
- * - `--q` (0 → 1, one per piece, a little after the one before): each word and button slides from its place in the card to its place in
- *   the final layout: the question on one centered line, the text under it and the three
- *   buttons in a row below.
+ * - `--q` (0 → 1, one per piece, a little after the one before): each word and button slides
+ *   from its place in the card to its place in the final layout: the question on one centered
+ *   line, the text under it and the three buttons in a row below.
  *
  * The final places come from an invisible copy of the content laid out the final way
  * (CSS `[data-final]`), measured and removed at once.

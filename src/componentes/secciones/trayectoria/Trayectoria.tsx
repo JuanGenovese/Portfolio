@@ -56,7 +56,7 @@ function Desplegable({
 }
 
 /**
- * Personal projects and experience share one technology filter, as in the canvas. The
+ * Personal projects and experience share one technology filter. The
  * filter sticks under the header while you scroll through these two sections only, so you
  * can change it without scrolling back up.
  */
@@ -68,7 +68,7 @@ export function Trayectoria() {
   const marca = useRef<HTMLDivElement>(null)
   const opacidad = (etiquetas: readonly Tecnologia[]) => (coincide(etiquetas, elegida) ? 1 : 0.25)
 
-  // On a phone every role starts closed, to keep the screen light (DESIGN.md §9).
+  // On a phone every role starts closed, to keep the screen light.
   useEffect(() => {
     if (coincideLaConsulta(CONSULTA.movil)) queueMicrotask(() => setAbiertos({}))
   }, [])

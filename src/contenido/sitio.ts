@@ -3,7 +3,7 @@
 /** The domain in production (Vercel redirects juancruzgenovese.com to www). */
 export const SITIO = 'https://www.juancruzgenovese.com'
 
-/** Juan drops the PDF in `public/` with this name. */
+/** The CV, served from `public/` under this name. */
 export const URL_DEL_CV = '/JuanCruzGenovese-FullStack.pdf'
 /** Name the browser gives the CV when it is downloaded (the `download` attribute). */
 export const NOMBRE_DEL_CV = 'JuanCruzGenovese - FullStack.pdf'
@@ -15,7 +15,7 @@ export const NAVEGACION = [
   { href: '#contacto', texto: 'Contacto' },
 ] as const
 
-/** Phone menu: the sections in the order the phone shows them (DESIGN.md §9). */
+/** Phone menu: the sections in the order the phone shows them. */
 export const NAVEGACION_MOVIL = [
   { href: '#proyecto-destacado', texto: 'Proyecto destacado' },
   { href: '#como-trabajo-movil', texto: 'Cómo trabajo' },

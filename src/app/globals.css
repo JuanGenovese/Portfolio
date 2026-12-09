@@ -1,4 +1,4 @@
-/* Tokens from design/DESIGN.md. Every text passes AA on its background. */
+/* Design tokens. Every text passes AA on its background. */
 :root {
   --azul: #2a4a9c;
   --azul-2: #4c6fe0;
@@ -249,7 +249,7 @@ html:has(#carga:not([data-estado='saliendo']):not([data-estado='listo'])) .apare
   line-height: 1.1;
 }
 
-/* 1180px of content plus the side padding, as in the canvas (its boxes are content-box). */
+/* 1180px of content plus the side padding on each side. */
 .contenedor {
   max-width: calc(var(--ancho) + 2 * var(--margen));
   margin: 0 auto;
@@ -379,7 +379,7 @@ html:has(#carga:not([data-estado='saliendo']):not([data-estado='listo'])) .apare
 }
 
 /*
- * Phone (DESIGN.md §9): one screen per section. Each one is at least as tall as the screen
+ * Phone: one screen per section. Each one is at least as tall as the screen
  * minus the header, content centered, and the page settles on the nearest section when the
  * finger lets go. `proximity`, never `mandatory`: a section taller than the screen (an open
  * demo) still scrolls freely. `svh` is the height with the browser bars showing.

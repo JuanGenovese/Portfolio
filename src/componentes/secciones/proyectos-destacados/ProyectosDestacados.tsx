@@ -121,7 +121,7 @@ export function ProyectosDestacados() {
             <h2 className={`titulo ${estilos.h2}`} {...marcaDeSalida('izquierda', 0)}>
               Proyecto destacado
             </h2>
-            {/* Phone: one line each, then the list (DESIGN.md §9). */}
+            {/* Phone: one line each, then the list. */}
             <div className={`solo-movil ${estilos.presentacionMovil}`}>
               <p className={estilos.intro}>
                 <strong>{PROYECTO_DESTACADO.nombre}.</strong> {PROYECTO_DESTACADO.bajadaCorta}

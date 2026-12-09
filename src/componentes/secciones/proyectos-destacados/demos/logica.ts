@@ -1,5 +1,5 @@
 /**
- * The rules each demo shows, as pure functions (no React), word for word with the canvas.
+ * The rules each demo shows, as pure functions (no React).
  * The components only render this state and call these functions.
  */
 

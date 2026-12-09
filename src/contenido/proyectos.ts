@@ -1,13 +1,14 @@
 /**
- * The featured project: Mini muni, a small municipality that shows what Juan builds at the
- * Municipalidad de Córdoba. One project, four parts, each with its own tab and demo.
+ * The featured project: Prototipo Municipal, a small-scale municipality with the kind of
+ * systems built at the Municipalidad de Córdoba. One project, four parts, each with its own tab
+ * and demo.
  */
 export const PROYECTO_DESTACADO = {
   nombre: 'Prototipo Municipal',
   descripcion:
     'Una plataforma de gobierno digital a escala reducida, con el tipo de sistemas en los que trabajé para la Municipalidad de Córdoba. Tiene cuatro módulos, cada uno en su pestaña y con su propia demo interactiva.',
   aviso: 'El proyecto está en desarrollo. Mientras tanto, podés probar la demo de cada módulo.',
-  /** Phone: the description and the notice, each in one line (DESIGN.md §9). */
+  /** Phone: the description and the notice, each in one line. */
   bajadaCorta: 'Cuatro módulos, cada uno con su demo.',
   avisoCorto: 'En desarrollo.',
 }

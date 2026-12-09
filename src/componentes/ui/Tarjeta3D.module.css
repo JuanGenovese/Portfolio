@@ -130,7 +130,7 @@
   transition: opacity 0.3s ease;
 }
 
-/* Phone: no 3D. The card lays out as if the wrapper were not there (DESIGN.md §9: lighter). */
+/* Phone: no 3D, to keep it light. The card lays out as if the wrapper were not there. */
 @media (max-width: 767px) {
   .envoltura,
   .cuerpo,

@@ -6,7 +6,7 @@ import { FlechaAbajo } from '@/componentes/ui/FlechaAbajo'
 import estilos from './ProyectosAcordeon.module.css'
 
 /**
- * Phone version of the featured project (DESIGN.md §9): a list of the four parts, one open
+ * Phone version of the featured project: a list of the four parts, one open
  * at a time. A closed row shows the name and one line; an open one adds the description and
  * the stack, and the demo opens only when asked for.
  */

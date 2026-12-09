@@ -176,7 +176,7 @@
   color: var(--oscuro-texto-2);
 }
 
-/* What Mini muni is, and that it is still being finished. */
+/* What the featured project is, and that it is still being finished. */
 .presentacion {
   display: flex;
   flex-wrap: wrap;
@@ -249,7 +249,7 @@
   }
 }
 
-/* Phone (DESIGN.md §9) ------------------------------------------------------------------- */
+/* Phone ---------------------------------------------------------------------------------- */
 
 .presentacionMovil {
   display: flex;

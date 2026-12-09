@@ -9,7 +9,7 @@ export function PanelDeDemo({
   children,
 }: {
   titulo: string
-  /** flex-basis of the card, as in the canvas (380 to 460px). */
+  /** flex-basis of the card, in px (380 to 460). */
   base: number
   children: ReactNode
 }) {

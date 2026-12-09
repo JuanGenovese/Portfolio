@@ -7,7 +7,7 @@ import estilos from './Inicio.module.css'
 import { ProcesoCard } from './ProcesoCard'
 import { ZonaConBrillo } from './ZonaConBrillo'
 
-/** Staggered entrance of the hero (DESIGN.md §6). */
+/** Staggered entrance of the hero. */
 const entrada = (retraso: number, duracion = 0.8) =>
   ({ '--retraso': `${retraso}s`, '--duracion': `${duracion}s` }) as CSSProperties
 
