@@ -20,7 +20,13 @@
 import { avanceEn, entraEnElTramo, renglones, vaHaciaElFinal } from './calculos'
 import { copiaQuieta } from './copias'
 import { FUERTE, LLEGA } from './curvas'
-import { CONSULTA, seCumple, prefiereMenosMovimiento, rellenoSuperior } from './entorno'
+import {
+  CONSULTA,
+  prefiereMenosMovimiento,
+  rellenoSuperior,
+  seCumple,
+  vigilarElEntorno,
+} from './entorno'
 import { ATRIBUTO_DE_TRANSICION, ID, selectorDeTransicion, type PiezaDeTransicion } from './marcas'
 import {
   atenderPedidos,
@@ -490,7 +496,7 @@ export function montarEscena(contenedor: HTMLElement) {
     cancelAnimationFrame(cuadro)
     cuadro = requestAnimationFrame(actualizar)
   }
-  const alCambiarTamano = () => {
+  const alCambiarElEntorno = () => {
     cancelAnimationFrame(cuadro)
     cuadro = requestAnimationFrame(disponer)
   }
@@ -520,14 +526,14 @@ export function montarEscena(contenedor: HTMLElement) {
   const dejarDeAtender = atenderPedidos('inicio', alPedir)
   document.addEventListener('click', alHacerClic)
   window.addEventListener('scroll', alDesplazar, { passive: true })
-  window.addEventListener('resize', alCambiarTamano)
+  const dejarDeVigilarElEntorno = vigilarElEntorno(alCambiarElEntorno)
   return () => {
     dejarDeVigilar()
     dejarDeAtender()
     document.removeEventListener('click', alHacerClic)
     cancelAnimationFrame(cuadro)
     window.removeEventListener('scroll', alDesplazar)
-    window.removeEventListener('resize', alCambiarTamano)
+    dejarDeVigilarElEntorno()
     soltarElScroll('inicio')
     escena?.quitar()
     limpiarDisposicion()

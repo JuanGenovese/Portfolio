@@ -15,7 +15,13 @@
 import { dentroDelTramo, entraEnElTramo, indiceEn } from './calculos'
 import { copiaQuieta, soloDecorado } from './copias'
 import { SE_VA } from './curvas'
-import { CONSULTA, seCumple, prefiereMenosMovimiento, rellenoSuperior } from './entorno'
+import {
+  CONSULTA,
+  prefiereMenosMovimiento,
+  rellenoSuperior,
+  seCumple,
+  vigilarElEntorno,
+} from './entorno'
 import {
   atenderPedidos,
   duenaDelScroll,
@@ -346,7 +352,7 @@ export function montarPestanasConScroll(
     cancelAnimationFrame(cuadro)
     cuadro = requestAnimationFrame(actualizar)
   }
-  const alCambiarTamano = () => {
+  const alCambiarElEntorno = () => {
     cancelAnimationFrame(cuadro)
     cuadro = requestAnimationFrame(disponer)
   }
@@ -356,7 +362,7 @@ export function montarPestanasConScroll(
   const dejarDeVigilar = vigilarNavegacion()
   const dejarDeAtender = atenderPedidos('proyectos', alPedir)
   window.addEventListener('scroll', alDesplazar, { passive: true })
-  window.addEventListener('resize', alCambiarTamano)
+  const dejarDeVigilarElEntorno = vigilarElEntorno(alCambiarElEntorno)
 
   return {
     /** A change or the way out is playing (this scene holds the scroll). */
@@ -376,7 +382,7 @@ export function montarPestanasConScroll(
       dejarDeAtender()
       cancelAnimationFrame(cuadro)
       window.removeEventListener('scroll', alDesplazar)
-      window.removeEventListener('resize', alCambiarTamano)
+      dejarDeVigilarElEntorno()
       terminarTodo()
       limpiar()
     },
