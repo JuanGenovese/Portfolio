@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import {
-  coincide,
+  pasaElFiltro,
   EXPERIENCIA,
   FORMACION,
   PROYECTOS_PERSONALES,
@@ -12,7 +12,7 @@ import {
 } from '@/contenido/trayectoria'
 import { FlechaAbajo } from '@/componentes/ui/FlechaAbajo'
 import { Revelar } from '@/componentes/ui/Revelar'
-import { coincide as coincideLaConsulta, CONSULTA } from '@/movimiento/entorno'
+import { CONSULTA, seCumple } from '@/movimiento/entorno'
 import { ID } from '@/movimiento/marcas'
 import estilos from './Trayectoria.module.css'
 import { Icono } from '@/componentes/ui/Icono'
@@ -65,7 +65,7 @@ function useEsMovil() {
       consulta?.addEventListener('change', avisar)
       return () => consulta?.removeEventListener('change', avisar)
     },
-    () => coincideLaConsulta(CONSULTA.movil),
+    () => seCumple(CONSULTA.movil),
     () => false,
   )
 }
@@ -83,7 +83,8 @@ export function Trayectoria() {
   const [pegada, setPegada] = useState(false)
   const marca = useRef<HTMLDivElement>(null)
   const esMovil = useEsMovil()
-  const opacidad = (etiquetas: readonly Tecnologia[]) => (coincide(etiquetas, elegida) ? 1 : 0.25)
+  const opacidad = (etiquetas: readonly Tecnologia[]) =>
+    pasaElFiltro(etiquetas, elegida) ? 1 : 0.25
   // The latest role starts open; on a phone every role starts closed, to keep it light.
   const estaAbierto = (puesto: Puesto) =>
     abiertos[puesto.clave] ?? (!esMovil && puesto === EXPERIENCIA[0])

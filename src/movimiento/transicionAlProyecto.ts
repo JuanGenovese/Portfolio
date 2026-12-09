@@ -20,7 +20,7 @@
 import { avanceEn, entraEnElTramo, renglones, vaHaciaElFinal } from './calculos'
 import { copiaQuieta } from './copias'
 import { FUERTE, LLEGA } from './curvas'
-import { CONSULTA, coincide, prefiereMenosMovimiento, rellenoSuperior } from './entorno'
+import { CONSULTA, seCumple, prefiereMenosMovimiento, rellenoSuperior } from './entorno'
 import { ATRIBUTO_DE_TRANSICION, ID, selectorDeTransicion, type PiezaDeTransicion } from './marcas'
 import {
   atenderPedidos,
@@ -71,7 +71,7 @@ export function puedeAnimar() {
   return (
     typeof window !== 'undefined' &&
     typeof Element.prototype.animate === 'function' &&
-    coincide(CONSULTA.escritorio) &&
+    seCumple(CONSULTA.escritorio) &&
     !prefiereMenosMovimiento()
   )
 }

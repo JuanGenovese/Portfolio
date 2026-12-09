@@ -15,7 +15,7 @@
 import { dentroDelTramo, entraEnElTramo, indiceEn } from './calculos'
 import { copiaQuieta, soloDecorado } from './copias'
 import { SE_VA } from './curvas'
-import { CONSULTA, coincide, prefiereMenosMovimiento, rellenoSuperior } from './entorno'
+import { CONSULTA, seCumple, prefiereMenosMovimiento, rellenoSuperior } from './entorno'
 import {
   atenderPedidos,
   duenaDelScroll,
@@ -38,7 +38,7 @@ export type Sentido = 'adelante' | 'atras'
 
 /** The same room the section needs to fit one screen (ProyectosDestacados.module.css). */
 export function puedeFijar() {
-  return coincide(CONSULTA.pantallaAmplia) && !prefiereMenosMovimiento()
+  return seCumple(CONSULTA.pantallaAmplia) && !prefiereMenosMovimiento()
 }
 
 /** What a scroll asks of the pinned tabs. */

@@ -15,12 +15,12 @@ export const CONSULTA = {
 } as const
 
 /** Whether `consulta` matches now (false on the server or without matchMedia). */
-export function coincide(consulta: string) {
+export function seCumple(consulta: string) {
   return typeof window !== 'undefined' && !!window.matchMedia?.(consulta).matches
 }
 
 /** The user asked the system for less motion. */
-export const prefiereMenosMovimiento = () => coincide(CONSULTA.menosMovimiento)
+export const prefiereMenosMovimiento = () => seCumple(CONSULTA.menosMovimiento)
 
 /** The page's top scroll padding (the room left for the fixed header), in px. */
 export function rellenoSuperior() {

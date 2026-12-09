@@ -125,5 +125,5 @@ export const CONTACTO = {
 } as const
 
 /** Fully visible when the filter is off or the item uses the chosen technology. */
-export const coincide = (etiquetas: readonly Tecnologia[], elegida: Tecnologia) =>
+export const pasaElFiltro = (etiquetas: readonly Tecnologia[], elegida: Tecnologia) =>
   elegida === 'Todas' || etiquetas.includes(elegida)
